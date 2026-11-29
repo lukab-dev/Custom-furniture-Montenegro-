@@ -272,7 +272,8 @@
     const edge = p => T((p.kind === 'back' || p.kind === 'brace' || p.kind === 'drawerBottom') ? 'countersinks face out' : p.kind === 'plinth' ? '▼ FLOOR edge' : box(p) ? '▼ BOTTOM edge' : '▼ FRONT edge');
     const cells = cut.parts.map(p => `<div class="lbl"><div class="top"><span class="id">${esc(p.id)}</span><span class="pkg">#${p.pkg}</span></div>
       <div class="name">${esc(T(p.name))} · ${p.L}×${p.Wd}×${p.T}</div><div class="arrows"><span>${arrow(p)}</span><span>${edge(p)}</span></div>
-      <div class="code">${C.brand} ${code}</div></div>`).join('');
+      <div class="bc">${MJERA.cnc.code128(MJERA.cnc.programName(code, p), { height: 7 }).svg}</div>
+      <div class="code">${C.brand} · ${esc(MJERA.cnc.programName(code, p))}</div></div>`).join('');
     return `<!doctype html><html lang="${MJERA.i18n.htmlLang()}"><head><meta charset="utf-8"><title>${T('{brand} labels {code}', { brand: C.brand, code })}</title><style>
       @page { size: A4; margin: 8mm 6mm; }
       body { margin: 0; font: 11px/1.3 Arial, sans-serif; color: #111; }
@@ -281,6 +282,7 @@
       .top { display: flex; justify-content: space-between; align-items: baseline; }
       .id { font-size: 26px; font-weight: 700; } .pkg { font-size: 14px; font-weight: 700; }
       .arrows { display: flex; justify-content: space-between; font-weight: 700; font-size: 11px; }
+      .bc { line-height: 0; } .bc svg { max-width: 100%; }
       .code { color: #666; font-size: 9px; }
       .note { font: 12px Arial; margin: 6mm; }
       @media print { .note { display: none; } }

@@ -64,6 +64,7 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/decor.js` | Draws the wood decors from recipes in `config.js` (tones, plank bands, grain arches, pores, cracks, knots, walnut stripes). Used by the 3D view and the colour buttons. |
 | `js/view3d.js` | Real-time 3D view (three.js): geometry, materials, lighting, door/drawer animation, tile stills. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
+| `js/cnc.js` | Workshop machine files: Code 128 barcodes for the labels and one TpaCAD (`.tcn`) drilling program per part for the Vitap. |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
 
 ## Construction model
@@ -82,7 +83,26 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - **Labels:** each part gets a sticker with its ID, package, ▼ FRONT edge and ◀ LEFT/BOTTOM end (`labels.html`).
 - **Manual:** each design generates its own step-by-step manual (`assembly-manual.html`). It covers the bottom, then for every row the ends and dividers, the next shelf and the cams, followed by the back, the base, standing it up and wall fixing, then the doors. Drawings show the shelf as you see it while building: face-down, bottom towards the wall.
 
+## Workshop machines
+
+The workshop cuts on a nesting CNC (Vigor) and drills on a Vitap point-to-point machine, which runs TpaCAD.
+
+1. **Cut:** the nesting CNC cuts the sheets. Its file format is still open (see below).
+2. **Label:** a label is stuck on each part as it comes off the table. The label has a Code 128 barcode, and the barcode text is the program name, e.g. `MJ-1429FD-H2`.
+3. **Drill:** at the Vitap the operator scans the barcode, the machine opens `MJ-1429FD-H2.tcn` from the program folder, and the part is drilled. The `vitap/` folder in the cut-file ZIP has one program for every part that has holes. Copy it to the machine.
+
+About the `.tcn` programs (`js/cnc.js`):
+
+- They follow the TpaCAD interface spec (Format4/TPA, rev. 2016). The origin is the front-left-bottom corner, X runs along the length, Y from the front edge, and Z up through the board. Face holes go on faces 1 and 2, edge holes on faces 6 (end 0) and 4 (end 1). The face is chosen so that the holes keep their real handedness.
+- Holes are programmed **by diameter** (`#1002`), not by tool number, so the machine picks its own drill from its tool table. No speeds are set, so the tool defaults apply. Through holes go 1 mm past the board.
+- Countersinks on back screws are not programmed.
+- The barcode text comes from the design code, so two identical designs get the same names. Once real orders exist, switch to an order number.
+
 ## Before going live
+
+- [ ] **Vitap test part:** open one `.tcn` in TpaCAD at the workshop and drill one shelf and one end panel. Check: the file opens (header line `TPA\ALBATROS\EDICAD\01.00`), faces 1/2/4/6 land where expected, every diameter (3, 4, 4.5, 5, 8, 15, 35) has a tool, and the barcode reader opens the program by name. Ask which program folder the barcode lookup uses.
+- [ ] **Nesting CNC file format:** get one sample file the Vigor machine runs (the guys call it "PCNI"), plus the name of its control or CAM software. Then the ZIP can include nesting files too. Until then it gets `sheets.svg` and `cutlist.csv`.
+- [ ] Check that the label printer prints the barcodes sharply (module ≈ 0.32 mm, so 300 dpi or better).
 
 - [ ] **Get the yes for using Kronospan's decor images** in writing (email is enough) and keep it. Until then they are on the site at your own risk.
 - [ ] **Confirm the 14 Dekor decors with Dekoriva** (stock, price, texture). The import lists the makers' full ranges, not what Dekoriva carries, and has no prices yet. Swap any decor they do not stock in `js/config.js`.

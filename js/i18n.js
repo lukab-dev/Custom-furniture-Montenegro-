@@ -337,6 +337,8 @@ window.MJERA = window.MJERA || {};
     'where each part ID goes.': 'gdje ide koji dio.',
     'step-by-step manual for this exact shelf (open in a browser, print or save as PDF).': 'uputstvo korak po korak baš za ovu policu (otvorite u pregledaču, štampajte ili sačuvajte kao PDF).',
     'part stickers: ID, package, FRONT and LEFT/BOTTOM arrows.': 'naljepnice za dijelove: oznaka, paket, strelice za prednju ivicu i lijevi/donji kraj.',
+    'part stickers: ID, package, FRONT and LEFT/BOTTOM arrows, and a barcode.': 'naljepnice za dijelove: oznaka, paket, strelice za prednju ivicu i lijevi/donji kraj, i bar-kod.',
+    'one drilling program per part for TpaCAD (Vitap). Scan the label barcode to open the matching program. Holes are programmed by diameter. Test one part before a full run.': 'jedan program bušenja po dijelu za TpaCAD (Vitap). Skenirajte bar-kod s naljepnice da se otvori odgovarajući program. Rupe su zadate prečnikom. Probajte jedan dio prije cijele serije.',
     're-open this design on the website.': 'ponovo otvorite ovaj dizajn na sajtu.',
     'CONSTRUCTION': 'KONSTRUKCIJA',
     'Board {t} mm, saw kerf {k} mm, sheet trim {tr} mm each side.': 'Ploča {t} mm, širina reza {k} mm, obrez ploče {tr} mm sa svake strane.',
