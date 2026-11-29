@@ -21,7 +21,7 @@
  *
  * Part: { id, name, kind, L (along grain / long axis), Wd, T, group: 'carcass'|'back', edges, holes, pkg }
  * Hole: { face, x (mm along L from end 0 = LEFT/BOTTOM end), y (mm across, from the FRONT edge;
- *         back panels, drawer fronts and drawer box parts: from the bottom edge), d, depth, use }
+ *         back panels and drawer box parts: from the bottom edge; drawer fronts: from the left edge), d, depth, use }
  */
 (function () {
   const C = MJERA.config;
@@ -144,9 +144,10 @@
       const ys = [Math.round(boxH * 0.25), Math.round(boxH * 0.75)];
       const sx = [r1(inL * 0.15), r1(inL * 0.85)];
       const meta = { cell: c.key, row: row.r };
-      add({ id: nextId('F'), name: 'Drawer front', kind: 'drawerFront', L: fL, Wd: fW, T: t, group: 'carcass',
+      // Grain runs upright on every front, so L (along the grain) is the height: X from the bottom end, Y from the left edge
+      add({ id: nextId('F'), name: 'Drawer front', kind: 'drawerFront', L: fW, Wd: fL, T: t, group: 'carcass',
         edges: banded ? ['L1', 'L2', 'W1', 'W2'] : [],
-        holes: sx.flatMap(x => ys.map(y => ({ face: 'inside', x: r1((fL - inL) / 2 + x), y: r1(dr.lift + backT - g + y), d: 3, depth: 10, use: 'pilot (drawer-front screw)' }))), ...meta });
+        holes: sx.flatMap(x => ys.map(y => ({ face: 'inside', x: r1(dr.lift + backT - g + y), y: r1((fL - inL) / 2 + x), d: 3, depth: 10, use: 'pilot (drawer-front screw)' }))), ...meta });
       for (let k = 0; k < 2; k++) add({ id: nextId('S'), name: 'Drawer side', kind: 'drawerSide', L: boxD, Wd: boxH, T: t, group: 'carcass',
         edges: banded ? ['L1'] : [],
         holes: [t / 2, boxD - t / 2].flatMap(x => ys.map(y => ({ face: 'inside', x, y, d: 8, depth: 12, use: 'dowel (glue)' }))), ...meta });

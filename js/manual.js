@@ -103,7 +103,7 @@
     const B = v => `<b>${esc(v)}</b>`;
     const and = arr => arr.map(B).join(T(' and '));
     page(T('Your assembly manual'), `<div class="cover"><div><p class="big">${esc(T(design.product.name))} · ${state.width} × ${state.height} × ${state.depth} cm</p>
-      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}<br>${T('{rows} rows · {bays} bays · {doors} doors · {drawers} drawers', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length, drawers: cut.drawers })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
+      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}${design.color.code ? ` (${esc(design.material.maker)} ${esc(design.color.code)})` : ''}<br>${T('{rows} rows · {bays} bays · {doors} doors · {drawers} drawers', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length, drawers: cut.drawers })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
       <p class="muted">${T('Design code {code}. Keep this manual: it is made for this piece only.', { code })}</p></div>
       <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true, dims: true })}</div></div>`);
 
@@ -267,7 +267,7 @@
   function labelsHtml(model) {
     const { state, cut } = model;
     const code = designCode(state);
-    const arrow = p => T(p.kind === 'horizontal' ? '◀ LEFT end' : (p.kind === 'back' || p.kind === 'brace' || p.kind === 'end' || p.kind === 'divider') ? '◀ BOTTOM end' : p.kind === 'door' ? '◀ HINGE side' : '');
+    const arrow = p => T(p.kind === 'horizontal' ? '◀ LEFT end' : (p.kind === 'back' || p.kind === 'brace' || p.kind === 'end' || p.kind === 'divider') ? '◀ BOTTOM end' : p.kind === 'door' ? '◀ HINGE side' : p.kind === 'drawerFront' ? '◀ BOTTOM end' : '');
     const box = p => /^drawer/.test(p.kind);
     const edge = p => T((p.kind === 'back' || p.kind === 'brace' || p.kind === 'drawerBottom') ? 'countersinks face out' : p.kind === 'plinth' ? '▼ FLOOR edge' : box(p) ? '▼ BOTTOM edge' : '▼ FRONT edge');
     const cells = cut.parts.map(p => `<div class="lbl"><div class="top"><span class="id">${esc(p.id)}</span><span class="pkg">#${p.pkg}</span></div>

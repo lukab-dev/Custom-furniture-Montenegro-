@@ -12,7 +12,7 @@
 | **Wall board** | 60–240 × 22–90 | 20 · 24 · 32 | Wall-hung on cabinet hangers; always has a back |
 | **Wardrobe** | 50–240 × 180–240 | 45 · 60 | Low rows, one hanging row with rails, top row |
 
-Materials, in price order (not shown as such on the site): **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
+**One material: Dekor** (18 mm melamine-faced board with matching edging). It arrives finished. Nothing is painted, lacquered or oiled, so raw boards that need a finish (birch plywood, MDF) are not offered and there is no finishing cost in the price. The colours are 14 Kronospan decors chosen from the supplier import (9 plain colours, 4 oaks, 1 walnut), each with its decor code in `js/config.js`; the code is shown under the swatches and printed in the order summary, cut list and manual. Old share links that used plywood or MDF open in Dekor.
 
 ## How it works
 
@@ -38,7 +38,8 @@ The hero, the range tiles and the designer are rendered in real time with [three
 
 - **No build step.** three.js r187 plus OrbitControls and RoomEnvironment is checked in as one file, `vendor/three.bundle.min.js` (564 KB, about 145 KB gzipped). To rebuild it: `npm i esbuild three`, write an entry file that re-exports the names `js/view3d.js` uses, then `esbuild entry.js --bundle --minify --format=esm`.
 - **Fallback.** Without WebGL 2, or when the page is opened from `file://`, the site uses the SVG drawings from `js/preview.js`. The cube button in the designer switches between 3D and the flat front view, which keeps the drag-to-resize handles.
-- **Not yet:** ambient occlusion, real fittings (hinges, runners) and photographic textures. The materials are procedural.
+- **Wood decors use Kronospan's own images** (`assets/decors/`), mirrored where a board is longer than the image. Permission was requested through the supplier and is not yet confirmed; `assets/decors/README.md` says how to switch back to the textures drawn by `js/decor.js`.
+- **Not yet:** ambient occlusion and real fittings (hinges, runners).
 
 ## Languages
 
@@ -60,6 +61,7 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/nesting.js` | Packs panels onto stock sheets (guillotine shelf packing, kerf + trim aware, respects grain). |
 | `js/pricing.js` | Price estimate: sheets, finish, cutting, drilling, hardware, QC, margin and VAT. |
 | `js/preview.js` | SVG renderers: flat front view (2D mode, manual, fallback) and sheet layouts. |
+| `js/decor.js` | Draws the wood decors from recipes in `config.js` (tones, plank bands, grain arches, pores, cracks, knots, walnut stripes). Used by the 3D view and the colour buttons. |
 | `js/view3d.js` | Real-time 3D view (three.js): geometry, materials, lighting, door/drawer animation, tile stills. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
@@ -72,6 +74,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - **Verticals per row:** two end panels plus the dividers, standing between two shelves. End panels use 2 × Ø8 dowels and a Minifix 15 cam lock per joint (cam on the inside face, bolt in the shelf). Dividers use dowels only and are held captive between the locked shelves.
 - **Back:** an overlay back screwed to every shelf and panel through pre-drilled holes. It's split on a shelf line when taller than a sheet. Without backs, every row gets an end brace on each side to stop racking.
 - **Doors:** inset, with 35 mm clip-on cup hinges and push-to-open latches. One door is hinged on the left wall of its bay. Bays wider than 60 cm get a pair; the right leaf's hinges sit 16 mm higher so plates on both faces of a divider never meet.
+- **Grain:** upright on every front (doors and drawer fronts) and on ends and dividers; along the length on tops, shelves and plinths. The 3D view and the cut list use the same directions, except the back panel: it is drawn upright but cut with its length across the unit, which only shows on plywood.
 - **Drawers:** an inset front screwed to a glued box (two sides, box front and back, thin bottom screwed on from below) on side-mounted full-extension runners. Box width is the bay minus 26 mm. Drawers are offered where a runner fits (32 cm depth and up) and the bay is at most 40 cm high.
 - **Wardrobes:** low 22 cm rows at the bottom, one tall hanging row (up to 150 cm, less in plywood so its back piece fits the sheet) with a rail in every bay, and a top row that takes the rest.
 - **Base and wall fixing:** plinth (glued frame with angle brackets), steel legs, or none. Standing units taller than 60 cm get wall L-brackets on top of the top shelf (2, or 3 over 160 cm). Wall boards hang on concealed cabinet hangers and a wall rail.
@@ -81,6 +84,8 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 ## Before going live
 
+- [ ] **Get the yes for using Kronospan's decor images** in writing (email is enough) and keep it. Until then they are on the site at your own risk.
+- [ ] **Confirm the 14 Dekor decors with Dekoriva** (stock, price, texture). The import lists the makers' full ranges, not what Dekoriva carries, and has no prices yet. Swap any decor they do not stock in `js/config.js`.
 - [ ] **Calibrate every price in `js/config.js`** against real supplier and CNC quotes. The current numbers are placeholders.
 - [ ] Set `contactEmail`, `whatsapp` and the domain.
 - [ ] The file package is **free during the test phase** (`exportPackage: 0`). To charge again, set a price (e.g. 29).

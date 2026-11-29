@@ -52,6 +52,17 @@ function textures() {
   plyTex = new T.CanvasTexture(c); plyTex.wrapS = T.RepeatWrapping; plyTex.colorSpace = T.SRGBColorSpace; plyTex.anisotropy = 8;
 }
 
+const MIRROR = 1002;   // THREE.MirroredRepeatWrapping
+const images = new Map(), loaded = new Map();
+function loadImage(src) {
+  if (!images.has(src)) images.set(src, new Promise((ok, no) => { const im = new Image(); im.onload = () => { loaded.set(src, im); ok(im); }; im.onerror = no; im.src = src; }));
+  return images.get(src);
+}
+/** Resolves when the decor images of these colours are in memory (so stills can be rendered with them). */
+function preload(colors) {
+  return Promise.all(colors.filter(c => c && c.image).map(c => loadImage(c.image).catch(() => null))).then(() => new Promise(r => setTimeout(r, 0)));
+}
+
 const matCache = new Map();
 function materialsFor(design) {
   const key = design.material.id + ':' + design.color.id;
@@ -60,9 +71,30 @@ function materialsFor(design) {
   const id = design.material.id, hex = design.color.hex;
   const grain = !!(design.material.grain || design.color.grain);
   const laminate = id === 'ply' && design.color.id !== 'natural';
-  const surface = new T.MeshStandardMaterial({ color: hex, roughness: id === 'mdf' ? 0.42 : id === 'ply' ? 0.62 : 0.72, metalness: 0, map: grain && !laminate ? grainTex : null });
+  // Melamine surface textures differ in sheen: SU super matt … BS office structure
+  const finish = { SU: 0.92, PD: 0.84, PE: 0.78, BS: 0.72 }[(design.color.code || '').split(' ')[1]];
+  let surface, tile = [0.5, 1.6];
+  if (design.color.image) {
+    // the maker's decor image; the flat colour shows until it has loaded. Mirrored repeat hides the seam on long boards.
+    surface = new T.MeshStandardMaterial({ color: hex, roughness: 0.7, metalness: 0 });
+    tile = design.material.imageSpan || [1.2, 1.8];
+    const apply = tex => {
+      tex.wrapS = tex.wrapT = MIRROR; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+      surface.map = tex; surface.color.set(0xffffff); surface.needsUpdate = true;
+    };
+    const ready = loaded.get(design.color.image);
+    if (ready) apply(new T.CanvasTexture(ready));      // already in memory: usable in this very frame (stills need that)
+    else loadImage(design.color.image).then(img => new T.CanvasTexture(img), () => new T.CanvasTexture(MJERA.decor.canvas(design.color, 640, 1280)))
+      .then(tex => { apply(tex); window.dispatchEvent(new Event('mjera:texture')); }).catch(() => {});
+  } else if (design.color.wood && window.MJERA && MJERA.decor) {
+    // a decor drawn from its recipe: the texture carries the colour
+    const tex = new T.CanvasTexture(MJERA.decor.canvas(design.color, 640, 1280));
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+    surface = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0, map: tex });
+    tile = MJERA.decor.TILE;
+  } else surface = new T.MeshStandardMaterial({ color: hex, roughness: finish || (id === 'mdf' ? 0.42 : id === 'ply' ? 0.62 : 0.72), metalness: 0, map: grain && !laminate ? grainTex : null });
   const edge = id === 'ply' ? new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, map: plyTex }) : surface;
-  const m = { surface, edge };
+  const m = { surface, edge, tile };
   matCache.set(key, m);
   return m;
 }
@@ -79,7 +111,11 @@ function board(x, y, z, w, h, d, thick, grain, mats) {
   const dim = { x: w * MM, y: h * MM, z: d * MM };
   const geo = new T.BoxGeometry(dim.x, dim.y, dim.z);
   const uv = geo.attributes.uv;
-  const off = ((++partSeed * 0.6180339) % 1);
+  // Each board takes its own patch of the decor. Where the board is smaller than the image the patch stays
+  // inside it, so no repeat seam (or mirror line) crosses the board.
+  const [tu, tv] = mats.tile, r1 = (++partSeed * 0.6180339) % 1, r2 = (partSeed * 0.7548777) % 1;
+  const across = AX.find(a => a !== thick && a !== grain), su = dim[across] / tu, sv = dim[grain] / tv;
+  const off = su < 1 ? r1 * (1 - su) : r1, offV = sv < 1 ? r2 * (1 - sv) : r2;
   const faceMats = [];
   FACES.forEach(([n, ua, va], f) => {
     const big = n === thick;
@@ -87,8 +123,11 @@ function board(x, y, z, w, h, d, thick, grain, mats) {
     for (let k = 0; k < 4; k++) {
       const i = f * 4 + k; const u = uv.getX(i), v = uv.getY(i);
       if (big) {
-        if (ua === grain) uv.setXY(i, v * dim[va] / 0.5 + off, u * dim[ua] / 1.6);
-        else uv.setXY(i, u * dim[ua] / 0.5 + off, v * dim[va] / 1.6);
+        if (ua === grain) uv.setXY(i, v * dim[va] / tu + off, u * dim[ua] / tv + offV);
+        else uv.setXY(i, u * dim[ua] / tu + off, v * dim[va] / tv + offV);
+      } else if (mats.edge === mats.surface) {       // edge banded in the same decor: grain runs along the edge
+        if (ua === thick) uv.setXY(i, u * dim[ua] / tu + off, v * dim[va] / tv + offV);
+        else uv.setXY(i, v * dim[va] / tu + off, u * dim[ua] / tv + offV);
       } else if (ua === thick) uv.setXY(i, v * dim[va] / 0.5 + off, u);
       else uv.setXY(i, u * dim[ua] / 0.5 + off, v);
     }
@@ -136,7 +175,7 @@ function buildUnit(design) {
     add(v);
     add(board(0, y0 + levels[r + 1], backT, W, t, D - backT, 'y', 'x', mats));
   });
-  if (design.hasBack) add(board(0, y0, 0, W, Hb, backT, 'z', 'x', mats));
+  if (design.hasBack) add(board(0, y0, 0, W, Hb, backT, 'z', 'y', mats));   // shown upright; the back is a plain thin board in most materials
 
   rows.forEach(row => row.cells.forEach(c => {
     const cy = y0 + c.y0, cw = c.w, ch = c.h;
@@ -156,7 +195,7 @@ function buildUnit(design) {
     } else if (c.front === 'drawer') {
       const dg = new T.Group();
       const boxH = Math.max(60, Math.min(200, Math.round(ch - 60))), boxD = design.runner, bx = c.x0 + 13, bw = cw - 26, by = cy + 15 + backT, bz = D - t - boxD;
-      dg.add(board(c.x0 + g, cy + g, D - t, cw - 2 * g, ch - 2 * g, t, 'z', 'x', mats));
+      dg.add(board(c.x0 + g, cy + g, D - t, cw - 2 * g, ch - 2 * g, t, 'z', 'y', mats));   // grain upright, like the doors
       dg.add(board(bx, by, bz, t, boxH, boxD, 'x', 'z', mats));
       dg.add(board(bx + bw - t, by, bz, t, boxH, boxD, 'x', 'z', mats));
       dg.add(board(bx + t, by, bz, bw - 2 * t, boxH, t, 'z', 'x', mats));
@@ -382,6 +421,8 @@ function create(container, opts = {}) {
   controls.addEventListener('start', () => { state.dragging = true; canvas.classList.add('is-dragging'); });
   controls.addEventListener('end', () => { state.dragging = false; canvas.classList.remove('is-dragging'); });
 
+  const onTexture = () => { state.dirty = true; };
+  window.addEventListener('mjera:texture', onTexture);
   const ro = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(container);
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => { state.visible = en.isIntersecting; if (en.isIntersecting) { last = performance.now(); state.dirty = true; } }) : null;
@@ -398,7 +439,7 @@ function create(container, opts = {}) {
     },
     resize,
     renderNow(snapOpen) { if (snapOpen != null) { state.open = state.openGoal = snapOpen; applyMovers(); } controls.update(); renderer.render(scene, camera); },
-    destroy() { cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); if (state.unit) dispose(state.unit.root); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); labels.remove(); }
+    destroy() { cancelAnimationFrame(raf); window.removeEventListener('mjera:texture', onTexture); if (ro) ro.disconnect(); if (io) io.disconnect(); if (state.unit) dispose(state.unit.root); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); labels.remove(); }
   };
 }
 
@@ -416,5 +457,5 @@ function thumbnails(designs, w, h, azimuth) {
 
 if (supported()) {
   window.MJERA = window.MJERA || {};
-  window.MJERA.view3d = { create, thumbnails, revision: T.REVISION };
+  window.MJERA.view3d = { create, thumbnails, preload, revision: T.REVISION };
 }

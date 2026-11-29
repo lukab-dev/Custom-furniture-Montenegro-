@@ -530,7 +530,7 @@ window.MJERA = window.MJERA || {};
     "screws, hinges, latches, runners, legs.": "šrafovi, šarke, otvarači, klizači, nogice.",
     "step-by-step manual for this exact design (open in a browser, print or save as PDF).": "uputstvo korak po korak baš za ovaj dizajn (otvorite u pregledaču, štampajte ili sačuvajte kao PDF).",
     "Bays wider than {w} mm get a pair of doors. The right leaf hinges on the right wall, 16 mm higher than the left.": "Odjeljci širi od {w} mm dobijaju dvokrilna vrata. Desno krilo ima šarke na desnoj stranici, 16 mm više nego lijevo.",
-    "Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.": "Fioke: unutrašnji front zašrafljen na zalijepljenu kutiju (stranice, prednja i zadnja stranica, dno zašrafljeno odozdo). Širina kutije = odjeljak − {g} mm za bočne klizače s punim izvlačenjem. Kod dijelova fioke Y se mjeri od donje ivice. Provjerite prema specifikaciji vaših klizača.",
+    "Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. Drawer fronts have upright grain like the doors: X from the bottom end, Y from the left edge. On drawer box parts, Y is measured from the bottom edge. Check against your runner spec.": "Fioke: unutrašnji front zašrafljen na zalijepljenu kutiju (stranice, prednja i zadnja stranica, dno zašrafljeno odozdo). Širina kutije = odjeljak − {g} mm za bočne klizače s punim izvlačenjem. Frontovi fioka imaju uspravne godove kao vrata: X od donjeg kraja, Y od lijeve ivice. Kod dijelova kutije fioke Y se mjeri od donje ivice. Provjerite prema specifikaciji vaših klizača.",
     "Your assembly manual": "Vaše uputstvo za sklapanje",
     "{rows} rows · {bays} bays · {doors} doors · {drawers} drawers": "Redova: {rows} · Odjeljaka: {bays} · Vrata: {doors} · Fioka: {drawers}",
     "Design code {code}. Keep this manual: it is made for this piece only.": "Šifra dizajna {code}. Sačuvajte uputstvo: napravljeno je samo za ovaj komad.",
@@ -572,7 +572,11 @@ window.MJERA = window.MJERA || {};
     "18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.": "Oplemenjena iverica 18 mm, ABS kant traka 1 mm na vidljivim ivicama. Otporna i laka za održavanje.",
     "3D view": "3D prikaz",
     "Open doors and drawers": "Otvori vrata i fioke",
-    "Drag to look around. Tap a compartment to change its front.": "Povucite da razgledate. Dodirnite odjeljak da promijenite front."
+    "Drag to look around. Tap a compartment to change its front.": "Povucite da razgledate. Dodirnite odjeljak da promijenite front.",
+    "One board. Fourteen finishes.": "Jedna ploča. Četrnaest dekora.",
+    "Everything is built from 18 mm melamine-faced board with matching edging. It arrives finished, so the colour you pick is the colour you get.": "Sve se izrađuje od oplemenjene iverice 18 mm s kant trakom u istom dekoru. Ploča stiže gotova, pa je boja koju izaberete boja koju dobijate.",
+    "Boards, edging & hardware included": "Ploče, kantiranje i okovi uključeni",
+    "18 mm melamine-faced board with matching edge banding, in nine plain colours and five wood decors. It stays flat, is easy to keep clean and can be machined to the millimetre, which is what made-to-measure needs. Doors have soft-close hinges and drawers run on full-extension runners.": "Od oplemenjene iverice 18 mm s kant trakom u istom dekoru, u devet jednobojnih i pet drvnih dekora. Ostaje ravna, lako se održava i obrađuje se u milimetar, a upravo to je potrebno za namještaj po mjeri. Vrata imaju šarke s usporivačem, a fioke klizače s punim izvlačenjem."
   };
 
   const LANGS = ['en', 'nas'];

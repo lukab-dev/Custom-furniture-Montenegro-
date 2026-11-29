@@ -9,7 +9,6 @@
     const gross = v => v * P.margin * (1 + P.vat);
     const sheets = nest.reduce((n, g) => n + g.sheets.length, 0);
     const materials = nest.reduce((s, g) => s + g.sheets.length * g.pricePerSheet, 0);
-    const finishing = cut.areaM2 * 2 * (design.material.finishPerM2 || 0);
     const cutting = cut.cutMeters * P.cutPerMeter + (design.material.edgeBanding ? cut.edgeMeters * (design.material.edgePerM || 1.4) : 0);
     const drilling = cut.holes * P.drillPerHole;
     const hardware = cut.hardware.reduce((s, h) => s + h.qty * (P.hardware[h.id] || 0), 0);
@@ -17,7 +16,6 @@
 
     const lines = [
       { label: MJERA.t('Boards ({n} sheets)', { n: sheets }), value: gross(materials) },
-      design.material.finishPerM2 ? { label: MJERA.t(design.material.id === 'mdf' ? 'Spray lacquer' : 'Lacquer / oil finish'), value: gross(finishing) } : null,
       { label: MJERA.t(design.material.edgeBanding ? 'Cutting & edge banding' : 'Precision cutting'), value: gross(cutting) },
       { label: MJERA.t('Drilling ({n} holes)', { n: cut.holes }), value: gross(drilling) },
       { label: MJERA.t('Hardware'), value: gross(hardware) },
