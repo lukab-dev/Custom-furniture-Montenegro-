@@ -1,0 +1,13 @@
+{
+  "name": "mjera-suppliers",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "sync": "node sync.mjs",
+    "okov": "node sync.mjs okov",
+    "dekoriva": "node sync.mjs dekoriva",
+    "prices": "node sync.mjs prices",
+    "test": "node --test test/*.test.mjs"
+  }
+}

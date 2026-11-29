@@ -1,0 +1,54 @@
+name: Supplier price sync
+
+# Reads Okov's furniture-hardware catalogue and the Dekoriva price list, then commits the
+# refreshed JSON under data/suppliers/. Runs slowly on purpose (Okov asks for 10 s between requests).
+on:
+  schedule:
+    - cron: '17 2 * * 1,4'   # Monday and Thursday, 02:17 UTC
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Okov categories to refresh (comma-separated slugs, empty = all)'
+        required: false
+      details:
+        description: 'Product pages to read for unit/EAN/specs (empty = default from okov.config.json)'
+        required: false
+  push:
+    paths: ['suppliers/dekoriva/pricelist.csv', 'suppliers/mapping.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: supplier-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test parsers
+        run: node --test suppliers/test/*.test.mjs
+      - name: Sync
+        env:
+          ONLY: ${{ inputs.only }}
+          DETAILS: ${{ inputs.details }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node suppliers/sync.mjs dekoriva
+          else
+            node suppliers/sync.mjs all ${ONLY:+--only="$ONLY"} ${DETAILS:+--details="$DETAILS"}
+          fi
+      - name: Commit data
+        run: |
+          git config user.name "supplier-sync"
+          git config user.email "supplier-sync@users.noreply.github.com"
+          git add data/suppliers
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git commit -m "Supplier data: $(date -u +%F)"
+          git push

@@ -1,0 +1,27 @@
+{
+  "delayMs": 10000,
+  "detailsPerRun": 120,
+  "detailsMaxAgeDays": 60,
+  "categories": [
+    "okovi/okovi-za-namjestaj/sarke-za-namjestaj",
+    "okovi/okovi-za-namjestaj/klizaci",
+    "okovi/okovi-za-namjestaj/rucice-za-namjestaj",
+    "okovi/okovi-za-namjestaj/podizaci-za-krila",
+    "okovi/okovi-za-namjestaj/klizni-okov-za-ormare",
+    "okovi/okovi-za-namjestaj/noge-za-namjestaj",
+    "okovi/okovi-za-namjestaj/sitni-elementi-za-namjestaj",
+    "okovi/okovi-za-namjestaj/magneti-i-bravice-za-namjestaj",
+    "okovi/okovi-za-namjestaj/elektro-dodaci-za-namjestaj",
+    "okovi/okovi-za-namjestaj/garderobne-sipke",
+    "okovi/okovi-za-namjestaj/tockici",
+    "okovi/okovi-za-namjestaj/okov-za-staklo",
+    "okovi/okovi-za-namjestaj/okov-za-krevete",
+    "okovi/okovi-za-namjestaj/kuke-za-vjesaonike",
+    "okovi/okovi-za-namjestaj/naljepnice-kapice-filcevi-stopice",
+    "okovi/okovi-za-namjestaj/sabloni-i-dr-alat-za-namjestaj",
+    "okovi/lajsne-daske-podovi-i-police/kant-trake",
+    "okovi/kuhinjski-inventar/kuhinjske-cokle-lajsne-i-profili",
+    "okovi/kuhinjski-inventar/zicani-elementi",
+    "okovi/srafovska-roba/sarafi"
+  ]
+}

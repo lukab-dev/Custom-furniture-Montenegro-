@@ -1,0 +1,25 @@
+{
+  "_help": "Which supplier item stands behind each price the engine uses (keys match js/config.js). Fill in sku/id, then run `node suppliers/sync.mjs prices`. per = how many engine units one sold unit covers (e.g. a bag of 100 dowels: per 100).",
+  "hardware": {
+    "cam":         { "supplier": "okov", "sku": null, "per": 1, "note": "Minifix 15 cam + bolt + cap" },
+    "dowel":       { "supplier": "okov", "sku": null, "per": 1, "note": "Ø8 wooden dowel" },
+    "backScrew":   { "supplier": "okov", "sku": null, "per": 1 },
+    "hinge":       { "supplier": "okov", "sku": null, "per": 1, "note": "clip-on soft-close cup hinge incl. plate" },
+    "pushLatch":   { "supplier": "okov", "sku": null, "per": 1 },
+    "runner":      { "supplier": "okov", "sku": null, "per": 1, "note": "pair of full-extension ball-bearing runners" },
+    "frontScrew":  { "supplier": "okov", "sku": null, "per": 1 },
+    "rail":        { "supplier": "okov", "sku": null, "per": 1, "note": "wardrobe rail + 2 supports" },
+    "hanger":      { "supplier": "okov", "sku": null, "per": 1, "note": "concealed cabinet hanger" },
+    "leg":         { "supplier": "okov", "sku": null, "per": 1 },
+    "bracket":     { "supplier": "okov", "sku": null, "per": 1 },
+    "wallFix":     { "supplier": "okov", "sku": null, "per": 1 }
+  },
+  "boards": {
+    "mel":      { "supplier": "dekoriva", "id": null, "note": "18 mm melamine board, 2800x2070" },
+    "mel.back": { "supplier": "dekoriva", "id": null, "note": "HDF 8 mm" },
+    "ply":      { "supplier": "dekoriva", "id": null, "note": "18 mm birch plywood, 2500x1250" },
+    "ply.back": { "supplier": "dekoriva", "id": null, "note": "birch plywood 9 mm" },
+    "mdf":      { "supplier": "dekoriva", "id": null, "note": "18 mm MDF, 2800x2070" },
+    "mdf.back": { "supplier": "dekoriva", "id": null, "note": "MDF 8 mm" }
+  }
+}

@@ -1,0 +1,3 @@
+# Dekoriva Co price list — fill this from their quote, then run: node suppliers/sync.mjs dekoriva
+# One row per decor + thickness + sheet size. See suppliers/README.md for what each column means.
+code,manufacturer,name,type,texture,thickness_mm,length_mm,width_mm,price_eur,price_unit,vat_included,hex,grain,in_stock,engine_material,engine_color,note,updated

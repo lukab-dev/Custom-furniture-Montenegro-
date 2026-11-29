@@ -50,6 +50,7 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/preview.js` | SVG renderers: perspective front view and sheet layouts. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
+| `suppliers/` | Supplier sync: reads Okov's hardware catalogue and the Dekoriva price list into `data/suppliers/*.json`. Not wired into the engine yet. See [suppliers/README.md](suppliers/README.md). |
 
 ## Construction model
 
@@ -69,6 +70,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 ## Before going live
 
 - [ ] **Calibrate every price in `js/config.js`** against real supplier and CNC quotes. The current numbers are placeholders.
+- [ ] **Supplier data:** pick the actual Okov items in `suppliers/mapping.json`, fill `suppliers/dekoriva/pricelist.csv` from Dekoriva's quote, then feed `data/suppliers/prices.json` into the engine.
 - [ ] Set `contactEmail`, `whatsapp` and the domain.
 - [ ] The file package is **free during the test phase** (`exportPackage: 0`). To charge again, set a price (e.g. 29).
 - [ ] Connect payment for the file package: set `checkoutUrl` to a Stripe Payment Link (or similar). Until then the export runs in demo mode and is free.
