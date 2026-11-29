@@ -266,6 +266,8 @@
   }
 
   function money(v) { return v ? '€' + v : t('Free'); }
+  // close-up of a wood decor for colour buttons
+  const sw = c => { const u = MJERA.decor && MJERA.decor.swatch(c); return u ? `;background-image:url(${u});background-size:cover` : ''; };
 
   // Text built from config (re-run when the language changes)
   function relabel() {
@@ -279,7 +281,7 @@
       </button>`;
     }).join('');
     $('#material-cards').innerHTML = C.materials.map(m => `<article class="mat">
-      <div class="mat-swatches">${m.colors.map(c => `<i style="--c:${c.hex}" title="${t(c.name)}"></i>`).join('')}</div>
+      <div class="mat-swatches">${m.colors.map(c => `<i style="--c:${c.hex}${sw(c)}" title="${t(c.name)}"></i>`).join('')}</div>
       <h3>${t(m.short)}</h3>
       <p>${t(m.desc)}</p></article>`).join('');
     $('#styles').innerHTML = C.styles.map(s => {
@@ -350,7 +352,7 @@
     markSeg('#depth', s.depth); markSeg('#material', s.material); markSeg('#base', s.base);
     $('#material-desc').textContent = t(design.material.desc);
     $('#colors').innerHTML = design.material.colors.map(c =>
-      `<button type="button" class="swatch${c.id === s.color ? ' is-on' : ''}" data-v="${c.id}" style="--c:${c.hex}" title="${t(c.name)}" aria-label="${t(c.name)}"></button>`).join('');
+      `<button type="button" class="swatch${c.id === s.color ? ' is-on' : ''}" data-v="${c.id}" style="--c:${c.hex}${sw(c)}" title="${t(c.name)}" aria-label="${t(c.name)}"></button>`).join('');
     $('#color-name').textContent = t(design.color.name) + (design.color.code ? ` · ${design.material.maker} ${design.color.code}` : '');
     $('#back').checked = s.back;
     $('#assembly').checked = s.assembly;

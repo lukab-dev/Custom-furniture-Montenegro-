@@ -96,6 +96,8 @@ MJERA.config = {
       // Kronospan decors picked from the supplier import (data/suppliers/dekoriva.json): the current, calm part of
       // the range. hex is the average of the maker's swatch photo. code = decor + texture, as the workshop orders it.
       // Stock and price at Dekoriva are not confirmed yet.
+      // wood = recipe for js/decor.js, written after the maker's swatch: dark/light tones, band [bands per metre, contrast],
+      // fine [lines per metre, contrast], arch (how much the rings open into arches), stripe (walnut ribbon), pore, cracks, knots.
       maker: 'Kronospan',
       colors: [
         { id: 'white', name: 'Front White', hex: '#eff0ea', code: 'K101 PE' },
@@ -107,11 +109,16 @@ MJERA.config = {
         { id: 'sahara', name: 'Deep Sahara', hex: '#a76b51', code: 'K514 SU' },
         { id: 'anthracite', name: 'Anthracite', hex: '#393d3c', code: 'K164 PE' },
         { id: 'black', name: 'Black', hex: '#121816', code: 'K190 PE' },
-        { id: 'oak-white', name: 'White Coastland Oak', hex: '#e3d9c9', code: 'K080 PW', grain: true },
-        { id: 'oak-silk', name: 'Silk Primavera Oak', hex: '#c7ac8f', code: 'K694 PV', grain: true },
-        { id: 'oak', name: 'Gold Craft Oak', hex: '#c39973', code: 'K003 PW', grain: true },
-        { id: 'oak-coast', name: 'Coast Evoke Oak', hex: '#b08e68', code: 'K365 PW', grain: true },
-        { id: 'walnut', name: 'Tobacco Franklin Walnut', hex: '#604530', code: 'K547 RW', grain: true }
+        { id: 'oak-white', name: 'White Coastland Oak', hex: '#e3d9c9', code: 'K080 PW', grain: true,
+          wood: { seed: 3, dark: '#cfc4b2', light: '#f1eadd', band: [6, 0.8], fine: [170, 0.4], arch: 0.4, pore: 0.3, knots: 9, knotAlpha: 0.3, knotSize: 1.3, cracks: 6, mark: '#8a8073' } },
+        { id: 'oak-silk', name: 'Silk Primavera Oak', hex: '#c7ac8f', code: 'K694 PV', grain: true,
+          wood: { seed: 8, dark: '#ae9373', light: '#dac2a6', band: [7, 0.4], fine: [230, 0.55], arch: 0.2, pore: 0.5 } },
+        { id: 'oak', name: 'Gold Craft Oak', hex: '#c39973', code: 'K003 PW', grain: true,
+          wood: { seed: 21, dark: '#a67c56', light: '#dcb68f', band: [6, 0.6], fine: [170, 0.45], arch: 0.7, pore: 0.35, cracks: 26, knots: 8, knotAlpha: 0.6, mark: '#4a2f1c' } },
+        { id: 'oak-coast', name: 'Coast Evoke Oak', hex: '#b08e68', code: 'K365 PW', grain: true,
+          wood: { seed: 34, dark: '#876741', light: '#d4b187', band: [7, 1.0], fine: [190, 0.5], arch: 0.25, pore: 0.45, cracks: 12, knots: 14, knotAlpha: 0.95, mark: '#120c07' } },
+        { id: 'walnut', name: 'Tobacco Franklin Walnut', hex: '#604530', code: 'K547 RW', grain: true,
+          wood: { seed: 55, dark: '#48301f', light: '#7c5a3d', band: [4, 0.35], fine: [210, 0.4], arch: 0.08, stripe: [72, 0.8], pore: 0.4 } }
       ]
     },
     {

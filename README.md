@@ -40,7 +40,8 @@ The hero, the range tiles and the designer are rendered in real time with [three
 
 - **No build step.** three.js r187 plus OrbitControls and RoomEnvironment is checked in as one file, `vendor/three.bundle.min.js` (564 KB, about 145 KB gzipped). To rebuild it: `npm i esbuild three`, write an entry file that re-exports the names `js/view3d.js` uses, then `esbuild entry.js --bundle --minify --format=esm`.
 - **Fallback.** Without WebGL 2, or when the page is opened from `file://`, the site uses the SVG drawings from `js/preview.js`. The cube button in the designer switches between 3D and the flat front view, which keeps the drag-to-resize handles.
-- **Not yet:** ambient occlusion, real fittings (hinges, runners) and photographic textures. The materials are procedural.
+- **Wood decors are recreated, not copied.** Each of the five Kronospan wood decors has a recipe written after studying the maker's swatch, and `js/decor.js` draws a seamless texture from it. The average colour is pulled onto the measured swatch colour. No supplier image is stored or shipped. They match the character of the decor (how straight, how knotty, how striped), not its exact print.
+- **Not yet:** ambient occlusion and real fittings (hinges, runners).
 
 ## Languages
 
@@ -62,6 +63,7 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/nesting.js` | Packs panels onto stock sheets (guillotine shelf packing, kerf + trim aware, respects grain). |
 | `js/pricing.js` | Price estimate: sheets, finish, cutting, drilling, hardware, QC, margin and VAT. |
 | `js/preview.js` | SVG renderers: flat front view (2D mode, manual, fallback) and sheet layouts. |
+| `js/decor.js` | Draws the wood decors from recipes in `config.js` (tones, plank bands, grain arches, pores, cracks, knots, walnut stripes). Used by the 3D view and the colour buttons. |
 | `js/view3d.js` | Real-time 3D view (three.js): geometry, materials, lighting, door/drawer animation, tile stills. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |

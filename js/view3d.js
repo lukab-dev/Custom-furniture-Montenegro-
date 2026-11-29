@@ -60,9 +60,18 @@ function materialsFor(design) {
   const id = design.material.id, hex = design.color.hex;
   const grain = !!(design.material.grain || design.color.grain);
   const laminate = id === 'ply' && design.color.id !== 'natural';
-  const surface = new T.MeshStandardMaterial({ color: hex, roughness: id === 'mdf' ? 0.42 : id === 'ply' ? 0.62 : 0.72, metalness: 0, map: grain && !laminate ? grainTex : null });
+  // Melamine surface textures differ in sheen: SU super matt … BS office structure
+  const finish = { SU: 0.92, PD: 0.84, PE: 0.78, BS: 0.72 }[(design.color.code || '').split(' ')[1]];
+  let surface, tile = [0.5, 1.6];
+  if (design.color.wood && window.MJERA && MJERA.decor) {
+    // a decor drawn from its recipe: the texture carries the colour
+    const tex = new T.CanvasTexture(MJERA.decor.canvas(design.color, 640, 1280));
+    tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+    surface = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0, map: tex });
+    tile = MJERA.decor.TILE;
+  } else surface = new T.MeshStandardMaterial({ color: hex, roughness: finish || (id === 'mdf' ? 0.42 : id === 'ply' ? 0.62 : 0.72), metalness: 0, map: grain && !laminate ? grainTex : null });
   const edge = id === 'ply' ? new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, map: plyTex }) : surface;
-  const m = { surface, edge };
+  const m = { surface, edge, tile };
   matCache.set(key, m);
   return m;
 }
@@ -79,7 +88,7 @@ function board(x, y, z, w, h, d, thick, grain, mats) {
   const dim = { x: w * MM, y: h * MM, z: d * MM };
   const geo = new T.BoxGeometry(dim.x, dim.y, dim.z);
   const uv = geo.attributes.uv;
-  const off = ((++partSeed * 0.6180339) % 1);
+  const off = ((++partSeed * 0.6180339) % 1), offV = (partSeed * 0.7548777) % 1, [tu, tv] = mats.tile;
   const faceMats = [];
   FACES.forEach(([n, ua, va], f) => {
     const big = n === thick;
@@ -87,8 +96,11 @@ function board(x, y, z, w, h, d, thick, grain, mats) {
     for (let k = 0; k < 4; k++) {
       const i = f * 4 + k; const u = uv.getX(i), v = uv.getY(i);
       if (big) {
-        if (ua === grain) uv.setXY(i, v * dim[va] / 0.5 + off, u * dim[ua] / 1.6);
-        else uv.setXY(i, u * dim[ua] / 0.5 + off, v * dim[va] / 1.6);
+        if (ua === grain) uv.setXY(i, v * dim[va] / tu + off, u * dim[ua] / tv + offV);
+        else uv.setXY(i, u * dim[ua] / tu + off, v * dim[va] / tv + offV);
+      } else if (mats.edge === mats.surface) {       // edge banded in the same decor: grain runs along the edge
+        if (ua === thick) uv.setXY(i, u * dim[ua] / tu + off, v * dim[va] / tv + offV);
+        else uv.setXY(i, v * dim[va] / tu + off, u * dim[ua] / tv + offV);
       } else if (ua === thick) uv.setXY(i, v * dim[va] / 0.5 + off, u);
       else uv.setXY(i, u * dim[ua] / 0.5 + off, v);
     }
