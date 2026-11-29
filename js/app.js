@@ -228,9 +228,9 @@
         <span class="tile-meta"><span>${L.width.min}–${L.width.max} × ${L.height.min}–${L.height.max} cm</span><span class="from">${t('from')} <b>€${fromPrice(p)}</b></span></span>
       </button>`;
     }).join('');
-    $('#material-cards').innerHTML = C.materials.map((m, i) => `<article class="mat">
+    $('#material-cards').innerHTML = C.materials.map(m => `<article class="mat">
       <div class="mat-swatches">${m.colors.map(c => `<i style="--c:${c.hex}" title="${t(c.name)}"></i>`).join('')}</div>
-      <h3>${t(m.short)}${i === 0 ? ` <span class="tag">${t('Lowest price')}</span>` : ''}</h3>
+      <h3>${t(m.short)}</h3>
       <p>${t(m.desc)}</p></article>`).join('');
     $('#styles').innerHTML = C.styles.map(s => {
       const demo = MJERA.layout.build({ ...SHARED, ...defaultsFor('shelf'), style: s.id, width: 140, height: 90, rows: 3, density: 55, base: 'none', doors: [], material: 'ply', color: 'natural' });
