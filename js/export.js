@@ -85,7 +85,7 @@
       '  ' + t('Drilling X runs from end 0 (LEFT end of shelves, BOTTOM end of verticals). Y is measured from the FRONT edge (from the bottom edge on back panels).'),
       '  ' + t('Hinge plate holes assume inset clip-on hinges (37 mm system line + door thickness). Check against your hinge spec.'),
       '  ' + t('Bays wider than {w} mm get a pair of doors. The right leaf hinges on the right wall, 16 mm higher than the left.', { w: b.doorPairOver }),
-      '  ' + t('Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.', { g: 2 * b.runnerGap }), '',
+      '  ' + t('Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. Drawer fronts have upright grain like the doors: X from the bottom end, Y from the left edge. On drawer box parts, Y is measured from the bottom edge. Check against your runner spec.', { g: 2 * b.runnerGap }), '',
       t('ASSEMBLY: see assembly-manual.html. In short: build face-down next to the wall, bottom towards the wall, one row at a time from the bottom; lock the cams; screw on the back; stand it up; fix it to the wall.'), '',
       t('Built with {brand} — cut, drilled and delivered in Montenegro if you would rather not.', { brand: C.brand })
     ].join('\r\n');

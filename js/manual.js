@@ -267,7 +267,7 @@
   function labelsHtml(model) {
     const { state, cut } = model;
     const code = designCode(state);
-    const arrow = p => T(p.kind === 'horizontal' ? '◀ LEFT end' : (p.kind === 'back' || p.kind === 'brace' || p.kind === 'end' || p.kind === 'divider') ? '◀ BOTTOM end' : p.kind === 'door' ? '◀ HINGE side' : '');
+    const arrow = p => T(p.kind === 'horizontal' ? '◀ LEFT end' : (p.kind === 'back' || p.kind === 'brace' || p.kind === 'end' || p.kind === 'divider') ? '◀ BOTTOM end' : p.kind === 'door' ? '◀ HINGE side' : p.kind === 'drawerFront' ? '◀ BOTTOM end' : '');
     const box = p => /^drawer/.test(p.kind);
     const edge = p => T((p.kind === 'back' || p.kind === 'brace' || p.kind === 'drawerBottom') ? 'countersinks face out' : p.kind === 'plinth' ? '▼ FLOOR edge' : box(p) ? '▼ BOTTOM edge' : '▼ FRONT edge');
     const cells = cut.parts.map(p => `<div class="lbl"><div class="top"><span class="id">${esc(p.id)}</span><span class="pkg">#${p.pkg}</span></div>

@@ -175,7 +175,7 @@ function buildUnit(design) {
     add(v);
     add(board(0, y0 + levels[r + 1], backT, W, t, D - backT, 'y', 'x', mats));
   });
-  if (design.hasBack) add(board(0, y0, 0, W, Hb, backT, 'z', 'x', mats));
+  if (design.hasBack) add(board(0, y0, 0, W, Hb, backT, 'z', 'y', mats));   // shown upright; the back is a plain thin board in most materials
 
   rows.forEach(row => row.cells.forEach(c => {
     const cy = y0 + c.y0, cw = c.w, ch = c.h;
@@ -195,7 +195,7 @@ function buildUnit(design) {
     } else if (c.front === 'drawer') {
       const dg = new T.Group();
       const boxH = Math.max(60, Math.min(200, Math.round(ch - 60))), boxD = design.runner, bx = c.x0 + 13, bw = cw - 26, by = cy + 15 + backT, bz = D - t - boxD;
-      dg.add(board(c.x0 + g, cy + g, D - t, cw - 2 * g, ch - 2 * g, t, 'z', 'x', mats));
+      dg.add(board(c.x0 + g, cy + g, D - t, cw - 2 * g, ch - 2 * g, t, 'z', 'y', mats));   // grain upright, like the doors
       dg.add(board(bx, by, bz, t, boxH, boxD, 'x', 'z', mats));
       dg.add(board(bx + bw - t, by, bz, t, boxH, boxD, 'x', 'z', mats));
       dg.add(board(bx + t, by, bz, bw - 2 * t, boxH, t, 'z', 'x', mats));
