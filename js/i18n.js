@@ -338,6 +338,7 @@ window.MJERA = window.MJERA || {};
     'step-by-step manual for this exact shelf (open in a browser, print or save as PDF).': 'uputstvo korak po korak baš za ovu policu (otvorite u pregledaču, štampajte ili sačuvajte kao PDF).',
     'part stickers: ID, package, FRONT and LEFT/BOTTOM arrows.': 'naljepnice za dijelove: oznaka, paket, strelice za prednju ivicu i lijevi/donji kraj.',
     'part stickers: ID, package, FRONT and LEFT/BOTTOM arrows, and a barcode.': 'naljepnice za dijelove: oznaka, paket, strelice za prednju ivicu i lijevi/donji kraj, i bar-kod.',
+    'one DXF per part for the nesting CNC. Layer CUT_T18 = outline, DRILL_D8_Z12 = Ø8 hole 12 mm deep from the top. X runs along the grain. Let the nesting software place the parts.': 'jedan DXF po dijelu za CNC za krojenje. Sloj CUT_T18 = kontura, DRILL_D8_Z12 = rupa Ø8 dubine 12 mm odozgo. X ide duž šare. Neka softver za krojenje sam rasporedi dijelove.',
     'one drilling program per part for TpaCAD (Vitap). Scan the label barcode to open the matching program. Holes are programmed by diameter. Test one part before a full run.': 'jedan program bušenja po dijelu za TpaCAD (Vitap). Skenirajte bar-kod s naljepnice da se otvori odgovarajući program. Rupe su zadate prečnikom. Probajte jedan dio prije cijele serije.',
     're-open this design on the website.': 'ponovo otvorite ovaj dizajn na sajtu.',
     'CONSTRUCTION': 'KONSTRUKCIJA',

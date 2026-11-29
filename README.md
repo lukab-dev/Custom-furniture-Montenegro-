@@ -64,7 +64,7 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/decor.js` | Draws the wood decors from recipes in `config.js` (tones, plank bands, grain arches, pores, cracks, knots, walnut stripes). Used by the 3D view and the colour buttons. |
 | `js/view3d.js` | Real-time 3D view (three.js): geometry, materials, lighting, door/drawer animation, tile stills. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
-| `js/cnc.js` | Workshop machine files: Code 128 barcodes for the labels and one TpaCAD (`.tcn`) drilling program per part for the Vitap. |
+| `js/cnc.js` | Workshop machine files: Code 128 barcodes for the labels, one DXF per part for the nesting CNC and one TpaCAD (`.tcn`) drilling program per part for the Vitap. |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
 
 ## Construction model
@@ -87,9 +87,17 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 The workshop cuts on a Poyraz Makina Vigor nesting CNC (Turkish, flat table, usually with a CNI NC500 control) and drills on a Vitap point-to-point machine, which runs TpaCAD.
 
-1. **Cut:** the nesting CNC cuts the sheets. Its file format is still open (see below).
-2. **Label:** a label is stuck on each part as it comes off the table. The label has a Code 128 barcode, and the barcode text is the program name, e.g. `MJ-1429FD-H2`.
-3. **Drill:** at the Vitap the operator scans the barcode, the machine opens `MJ-1429FD-H2.tcn` from the program folder, and the part is drilled. The `vitap/` folder in the cut-file ZIP has one program for every part that has holes. Copy it to the machine.
+1. **Cut:** the nesting CNC cuts the parts from the `vigor/` folder of the ZIP: one DXF per part, named like its label (best guess, see below).
+2. **Edge:** the edge bander does the banded edges listed in `cutlist.csv`, before drilling.
+3. **Label:** a label is stuck on each part as it comes off the table. The label has a Code 128 barcode, and the barcode text is the program name, e.g. `MJ-1429FD-H2`.
+4. **Drill:** at the Vitap the operator scans the barcode, the machine opens `MJ-1429FD-H2.tcn` from the program folder, and the part is drilled. The `vitap/` folder in the cut-file ZIP has one program for every part that has holes. Copy it to the machine.
+
+About the DXF files for the Vigor (`js/cnc.js`):
+
+- The guys call its files "PCNI"/"PNCI". The closest real format is `.pnc`, which is a Cabinet Vision database that outside programs can't write. DXF is what almost every nesting program and CNC control imports, so that is our best guess.
+- Each DXF is the top view of one part (R12, mm): X along the length (the grain), Y from the reference edge. Layer `CUT_T18` (or `CUT_T8` for backs) is the outline. Layers `DRILL_D8_Z12` etc. hold the vertical holes that can be drilled from the top: face 1 holes plus all through holes.
+- The nesting software places the parts on the sheet itself. `sheets.svg` uses a 4 mm saw kerf, which is too tight for a router bit.
+- **Start simple:** cut only on the Vigor (switch the `DRILL_` layers off) and drill everything on the Vitap. If the Vigor later drills the top-face holes while cutting, the Vitap programs need those holes removed so they aren't drilled twice.
 
 About the `.tcn` programs (`js/cnc.js`):
 
@@ -101,6 +109,7 @@ About the `.tcn` programs (`js/cnc.js`):
 ## Before going live
 
 - [ ] **Vitap test part:** open one `.tcn` in TpaCAD at the workshop and drill one shelf and one end panel. Check: the file opens (header line `TPA\ALBATROS\EDICAD\01.00`), faces 1/2/4/6 land where expected, every diameter (3, 4, 4.5, 5, 8, 15, 35) has a tool, and the barcode reader opens the program by name. Ask which program folder the barcode lookup uses.
+- [ ] **Vigor test part:** import one DXF into the Vigor's software and check that it opens in mm, the outline is recognised as a cut, and the part comes out at the right size.
 - [ ] **Nesting CNC file format:** get one sample file the Vigor machine runs (the guys call it "PCNI", probably the CNI control's own program format), the control model shown on its screen (e.g. NC500), and the software they draw or nest in. Then the ZIP can include nesting files too. Until then it gets `sheets.svg` and `cutlist.csv`.
 - [ ] Check that the label printer prints the barcodes sharply (module ≈ 0.32 mm, so 300 dpi or better).
 

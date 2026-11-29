@@ -91,5 +91,42 @@
     return out;
   }
 
-  MJERA.cnc = { code128, programName, tcn, vitapFiles, place };
+  // ---------- DXF per part, for the nesting CNC (Poyraz Vigor) ----------
+  // Top view of the part as it lies face 1 up: X along L (the grain), Y from the reference edge.
+  // Layers: CUT_T<thickness> = outline to cut through; DRILL_D<dia>_Z<depth> = vertical holes from
+  // the top (face 1 holes, plus through holes from any face). Edge holes stay on the Vitap.
+  // The nesting software places the parts itself (router gaps differ from our saw kerf).
+  const fmt = v => String(r2(v));
+  function dxf(part, name) {
+    const ents = [], layers = new Set();
+    const cut = 'CUT_T' + fmt(part.T);
+    layers.add(cut);
+    ents.push('0', 'POLYLINE', '8', cut, '66', '1', '70', '1', '10', '0', '20', '0', '30', '0');
+    [[0, 0], [part.L, 0], [part.L, part.Wd], [0, part.Wd]].forEach(([x, y]) =>
+      ents.push('0', 'VERTEX', '8', cut, '10', fmt(x), '20', fmt(y), '30', '0'));
+    ents.push('0', 'SEQEND', '8', cut);
+    part.holes.forEach(h => {
+      const p = place(part, h);
+      const through = typeof h.depth !== 'number';
+      if (p.face > 2 || (p.face === 2 && !through)) return;
+      const layer = `DRILL_D${fmt(h.d).replace('.', '_')}_Z${through ? 'THRU' : fmt(h.depth).replace('.', '_')}`;
+      layers.add(layer);
+      ents.push('0', 'CIRCLE', '8', layer, '10', fmt(p.x), '20', fmt(p.y), '30', '0', '40', fmt(h.d / 2));
+    });
+    const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4',
+      '9', '$EXTMIN', '10', '0', '20', '0', '30', '0', '9', '$EXTMAX', '10', fmt(part.L), '20', fmt(part.Wd), '30', '0', '0', 'ENDSEC',
+      '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', String(layers.size)];
+    layers.forEach(l => out.push('0', 'LAYER', '2', l, '70', '0', '62', l.startsWith('CUT') ? '7' : '1', '6', 'CONTINUOUS'));
+    out.push('0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...ents, '0', 'ENDSEC', '0', 'EOF');
+    return out.join('\r\n') + '\r\n';
+  }
+
+  // { 'MJ-XXXX-H1.dxf': text, … } for every part (including parts without holes)
+  function vigorFiles(model, code) {
+    const out = {};
+    model.cut.parts.forEach(p => { const name = programName(code, p); out[name + '.dxf'] = dxf(p, name); });
+    return out;
+  }
+
+  MJERA.cnc = { code128, programName, tcn, vitapFiles, dxf, vigorFiles, place };
 })();

@@ -76,6 +76,7 @@
       '  front-elevation.svg  ' + t('where each part ID goes.'),
       '  assembly-manual.html ' + t('step-by-step manual for this exact design (open in a browser, print or save as PDF).'),
       '  labels.html          ' + t('part stickers: ID, package, FRONT and LEFT/BOTTOM arrows, and a barcode.'),
+      '  vigor/*.dxf          ' + t('one DXF per part for the nesting CNC. Layer CUT_T18 = outline, DRILL_D8_Z12 = Ø8 hole 12 mm deep from the top. X runs along the grain. Let the nesting software place the parts.'),
       '  vitap/*.tcn          ' + t('one drilling program per part for TpaCAD (Vitap). Scan the label barcode to open the matching program. Holes are programmed by diameter. Test one part before a full run.'),
       '  project.json         ' + t('re-open this design on the website.'), '',
       t('CONSTRUCTION'),
@@ -101,6 +102,7 @@
       'front-elevation.svg': MJERA.preview.unit(model.design, model.cut, { labels: true, dims: true }),
       'assembly-manual.html': MJERA.manual.manualHtml(model),
       'labels.html': MJERA.manual.labelsHtml(model),
+      ...Object.fromEntries(Object.entries(MJERA.cnc.vigorFiles(model, MJERA.manual.designCode(model.state))).map(([n, c]) => ['vigor/' + n, c])),
       ...Object.fromEntries(Object.entries(MJERA.cnc.vitapFiles(model, MJERA.manual.designCode(model.state))).map(([n, c]) => ['vitap/' + n, c])),
       'project.json': JSON.stringify({ app: 'mjera', version: 2, design: model.state }, null, 2),
       'README.txt': readme(model)
