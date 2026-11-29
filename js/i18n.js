@@ -569,7 +569,40 @@ window.MJERA = window.MJERA || {};
     "Each one stays flat, is easy to keep clean and can be machined to the millimetre. All three come with the same fittings.": "Svaki ostaje ravan, lako se održava i obrađuje se u milimetar. Sva tri dolaze s istim okovima.",
     "What is the furniture made of?": "Od čega je namještaj napravljen?",
     "Melamine board, birch plywood or lacquered MDF, all 18 mm thick. They stay flat, are easy to keep clean and can be machined to the millimetre, which is what made-to-measure needs. Doors have soft-close hinges and drawers run on full-extension runners.": "Od oplemenjene iverice, brezove šperploče ili lakiranog MDF-a, sve debljine 18 mm. Ostaju ravni, lako se održavaju i obrađuju se u milimetar, a upravo to je potrebno za namještaj po mjeri. Vrata imaju šarke s usporivačem, a fioke klizače s punim izvlačenjem.",
-    "18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.": "Oplemenjena iverica 18 mm, ABS kant traka 1 mm na vidljivim ivicama. Otporna i laka za održavanje."
+    "18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.": "Oplemenjena iverica 18 mm, ABS kant traka 1 mm na vidljivim ivicama. Otporna i laka za održavanje.",
+
+    // ---------- hardware catalogue (js/hardware.js) ----------
+    "Clip-on hinges": "Šarke na klik",
+    "Adjustable in three directions.": "Podesive u tri pravca.",
+    "Runners that open all the way.": "Klizači koji se izvlače do kraja.",
+    "Melamine board, birch plywood or lacquered MDF, all 18 mm thick. They stay flat, are easy to keep clean and can be machined to the millimetre, which is what made-to-measure needs. Doors and drawers open with a push, and drawers run on full-extension runners.": "Od oplemenjene iverice, brezove šperploče ili lakiranog MDF-a, sve debljine 18 mm. Ostaju ravni, lako se održavaju i obrađuju se u milimetar, a upravo to je potrebno za namještaj po mjeri. Vrata i fioke se otvaraju pritiskom, a fioke imaju klizače s punim izvlačenjem.",
+    "every fitting and screw, with article numbers": "svaki okov i šraf, sa šiframa artikala",
+    "Euro screw 6.3×13 (hinge plates, in Ø5 holes)": "Euro šraf 6,3×13 (podloške šarki, u rupe Ø5)",
+    "Chipboard screw 3.5×15 (hinge cups)": "Šraf za ivericu 3,5×15 (čašice šarki)",
+    "Chipboard screw 4×16 (runners, openers, rail supports, legs)": "Šraf za ivericu 4×16 (klizači, otvarači, nosači šipke, nogice)",
+    "Hinge 110°, inset, free-swinging (for push-to-open)": "Šarka 110°, unutrašnja, bez opruge (za push-to-open)",
+    "Clip-on cup hinge 35 mm, inset, free-swinging (for push-to-open)": "Šarka 35 mm na klik, unutrašnja, bez opruge (za push-to-open)",
+    "Hinge mounting plate, cruciform, 0 mm, screw-on": "Podloška šarke, krstasta, 0 mm, na šraf",
+    "Hinge mounting plate, in-line, 0 mm": "Podloška šarke, ravna, 0 mm",
+    "Push-to-open unit for doors, short, with magnet": "Push-to-open otvarač za vrata, kratki, s magnetom",
+    "Push-to-open unit for doors, long, with magnet (tall doors)": "Push-to-open otvarač za vrata, dugi, s magnetom (visoka vrata)",
+    "In-line adapter plate for push-to-open unit": "Ravna adapterska ploča za push-to-open otvarač",
+    "In-line adapter plate for push-to-open unit, long": "Ravna adapterska ploča za push-to-open otvarač, duga",
+    "Undermount runner {l} mm, full extension, push-to-open (pair)": "Skriveni klizač {l} mm, puno izvlačenje, push-to-open (par)",
+    "Front locking devices for undermount runners (pair)": "Prednje kopče za skrivene klizače (par)",
+    "Maker / system": "Proizvođač / sistem",
+    "Article no.": "Šifra artikla",
+    "(check)": "(provjeriti)",
+    "screws, hinges, push-to-open units, runners, legs, with article numbers.": "šrafovi, šarke, push-to-open otvarači, klizači, nogice, sa šiframa artikala.",
+    "Hardware: {brand}. Articles marked (check) in hardware.csv still need confirming with the supplier.": "Okovi: {brand}. Artikle označene sa (provjeriti) u hardware.csv treba još potvrditi kod dobavljača.",
+    "groove for drawer bottom (y = lower edge)": "žlijeb za dno fioke (y = donja ivica)",
+    "Drawers: inset front screwed to a glued box on undermount runners. Inside box width = bay − {d} mm, box length = runner length − {l} mm. The bottom sits in a groove {r} mm up from the lower edge; the box back stands on the bottom. Drill the rear-hook holes in the box back with the runner maker's jig. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.": "Fioke: unutrašnji front zašrafljen na lijepljenu kutiju na skrivenim klizačima. Unutrašnja širina kutije = odjeljak − {d} mm, dužina kutije = dužina klizača − {l} mm. Dno leži u žlijebu {r} mm iznad donje ivice; zadnja stranica kutije stoji na dnu. Rupe za zadnje kuke izbušite šablonom proizvođača klizača. Na dijelovima fioke Y se mjeri od donje ivice. Provjerite prema specifikaciji klizača.",
+    "Dowels, cam bolts, cams, hinges and hinge plates come already fitted to the panels. Drawer boxes come glued and square.": "Tiple, vijci i ekscentri, šarke i podloške šarki dolaze već ugrađeni u ploče. Kutije fioka dolaze slijepljene i pod pravim uglom.",
+    "Building from cut files? Glue the dowels and join the sides to the box front, slide the bottom into the grooves, then glue the back on top of the bottom and screw the bottom up into it. Check the box is square.": "Sklapate po fajlovima za krojenje? Namažite tiple ljepilom i spojite stranice s prednjom stranicom kutije, uvucite dno u žljebove, zatim zalijepite zadnju stranicu na dno i zašrafite dno odozdo u nju. Provjerite da je kutija pod pravim uglom.",
+    "Drill the rear-hook holes in the box back and screw the locking devices under the front of the bottom, using the runner maker's template.": "Izbušite rupe za zadnje kuke u zadnjoj stranici kutije i zašrafite kopče ispod prednjeg dijela dna, pomoću šablona proizvođača klizača.",
+    "Screw a runner to each bay wall at the height and setback in the runner leaflet. The fronts are inset, so add the front thickness ({t} mm) to the setback.": "Zašrafite klizač na svaku stranicu odjeljka, na visinu i uvlačenje iz uputstva za klizač. Frontovi su unutrašnji, pa uvlačenju dodajte debljinu fronta ({t} mm).",
+    "Pull the runners out, set the box on them and push it back until the locking devices click.": "Izvucite klizače, spustite kutiju na njih i gurnite je nazad dok kopče ne kliknu.",
+    "Screw the TIP-ON adapter plate to the wall opposite the hinges, set back 22 mm plus the door thickness, near the top of the door. For a pair of doors, fix it under the shelf above, close to where the doors meet. Click the TIP-ON unit in and stick the catch plate to the door.": "Zašrafite TIP-ON adaptersku ploču na stranicu suprotnu od šarki, uvučenu 22 mm plus debljina vrata, blizu vrha vrata. Kod para vrata pričvrstite je ispod police iznad, blizu mjesta gdje se vrata sastaju. Utisnite TIP-ON otvarač i zalijepite kontra pločicu na vrata."
   };
 
   const LANGS = ['en', 'nas'];

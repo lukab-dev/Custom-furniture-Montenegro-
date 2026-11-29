@@ -12,7 +12,7 @@
     const finishing = cut.areaM2 * 2 * (design.material.finishPerM2 || 0);
     const cutting = cut.cutMeters * P.cutPerMeter + (design.material.edgeBanding ? cut.edgeMeters * (design.material.edgePerM || 1.4) : 0);
     const drilling = cut.holes * P.drillPerHole;
-    const hardware = cut.hardware.reduce((s, h) => s + h.qty * (P.hardware[h.id] || 0), 0);
+    const hardware = cut.hardware.reduce((s, h) => s + h.qty * h.price, 0);
     const handling = cut.parts.length * P.handlingPerPart + P.qcBase + cut.parts.length * P.qcPerPart + cut.preinstalled * P.preinstallPerFitting + cut.drawers * P.drawerAssembly;
 
     const lines = [

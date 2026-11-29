@@ -118,7 +118,8 @@
 
     // Drawers need a runner that fits behind the inset front
     const Dc = D - backT;
-    const runner = C.build.runnerLengths.find(l => l <= Dc - t - 10) || 0;
+    const rs = MJERA.hardware.spec('runner');
+    const runner = rs.lengths.find(l => l <= Dc - t - rs.rearClear) || 0;
     const dr = C.build.drawer;
 
     const doorSet = new Set(state.doors || []);

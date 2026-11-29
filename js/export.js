@@ -28,7 +28,8 @@
   }
 
   function hardwareCsv(model) {
-    return csv([[t('Item'), t('Qty')]].concat(model.cut.hardware.map(h => [t(h.name, h.vars), h.qty])));
+    return csv([[t('Item'), t('Maker / system'), t('Article no.'), t('Qty')]].concat(model.cut.hardware.map(h =>
+      [t(h.name, h.vars), h.maker, [h.article, h.verify ? t('(check)') : ''].filter(Boolean).join(' '), h.qty])));
   }
 
   function sheetsSvg(model) {
@@ -71,7 +72,7 @@
       t('FILES'),
       '  cutlist.csv          ' + t('panel list, grouped. Length is along the grain.'),
       '  drilling.csv         ' + t('every hole per part ID. X along length from end 0, Y from front edge.'),
-      '  hardware.csv         ' + t('screws, hinges, latches, runners, legs.'),
+      '  hardware.csv         ' + t('screws, hinges, push-to-open units, runners, legs, with article numbers.'),
       '  sheets.svg           ' + t('nesting layout for each stock sheet (open in a browser or Inkscape).'),
       '  front-elevation.svg  ' + t('where each part ID goes.'),
       '  assembly-manual.html ' + t('step-by-step manual for this exact design (open in a browser, print or save as PDF).'),
@@ -83,9 +84,12 @@
       '  ' + t('End panel joints: 2 dowels Ø8 + Minifix 15 cam lock(s); cam on the inside face, bolt in the shelf. Divider joints: dowels only.'),
       '  ' + t('The back (or the end braces when there is no back) overlays the carcass, so carcass parts are shallower by its thickness.'),
       '  ' + t('Drilling X runs from end 0 (LEFT end of shelves, BOTTOM end of verticals). Y is measured from the FRONT edge (from the bottom edge on back panels).'),
+      '  ' + t('Hardware: {brand}. Articles marked (check) in hardware.csv still need confirming with the supplier.', { brand: model.cut.hw.brand }),
       '  ' + t('Hinge plate holes assume inset clip-on hinges (37 mm system line + door thickness). Check against your hinge spec.'),
       '  ' + t('Bays wider than {w} mm get a pair of doors. The right leaf hinges on the right wall, 16 mm higher than the left.', { w: b.doorPairOver }),
-      '  ' + t('Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.', { g: 2 * b.runnerGap }), '',
+      '  ' + (model.cut.hw.runner === 'under'
+        ? t('Drawers: inset front screwed to a glued box on undermount runners. Inside box width = bay − {d} mm, box length = runner length − {l} mm. The bottom sits in a groove {r} mm up from the lower edge; the box back stands on the bottom. Drill the rear-hook holes in the box back with the runner maker\'s jig. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.', { d: MJERA.hardware.spec('runner').innerDeduct, l: MJERA.hardware.spec('runner').lengthDeduct, r: MJERA.hardware.spec('runner').bottomRecess })
+        : t('Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.', { g: 2 * MJERA.hardware.spec('runner').sideGap })), '',
       t('ASSEMBLY: see assembly-manual.html. In short: build face-down next to the wall, bottom towards the wall, one row at a time from the bottom; lock the cams; screw on the back; stand it up; fix it to the wall.'), '',
       t('Built with {brand} — cut, drilled and delivered in Montenegro if you would rather not.', { brand: C.brand })
     ].join('\r\n');

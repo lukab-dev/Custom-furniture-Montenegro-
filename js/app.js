@@ -351,7 +351,7 @@
         <tbody>${groups.map(g => `<tr><td>${sw(g.kind)}${t(g.name)}</td><td class="ids">${g.ids.join(' ')}</td><td class="num">${g.qty}</td><td class="num">${g.L} × ${g.Wd} × ${g.T}</td></tr>`).join('')}</tbody>
       </table></div>
       <h3 class="sub">${t('Hardware')}</h3>
-      <div class="table-wrap"><table class="cut-table"><tbody>${cut.hardware.map(h => `<tr><td>${t(h.name, h.vars)}</td><td class="num">${h.qty}</td></tr>`).join('')}</tbody></table></div>
+      <div class="table-wrap"><table class="cut-table"><tbody>${cut.hardware.map(h => `<tr><td>${t(h.name, h.vars)}${h.maker || h.article ? `<br><span class="ids">${[h.maker, h.article].filter(Boolean).join(' · ')}</span>` : ''}</td><td class="num">${h.qty}</td></tr>`).join('')}</tbody></table></div>
       <p class="note">${t('Length (L) runs along the grain{fixed}. Full drilling coordinates are in the cut-file package.', { fixed: cut.grain ? t(' — grain direction is fixed for this material') : '' })}</p>
       <p><button type="button" class="btn btn-ghost btn-small" data-open="manual">${t('Open assembly manual')}</button> <button type="button" class="btn btn-ghost btn-small" data-open="labels">${t('Part labels')}</button></p>`;
   }

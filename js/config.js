@@ -70,10 +70,8 @@ MJERA.config = {
     plinthHeight: 80, // mm
     legHeight: 100,   // mm
     connectorInset: 40, // mm from front/back edge for dowels
-    // Drawers: side-mounted full-extension ball-bearing runners (12.7 mm each side, rounded to 13)
-    runnerGap: 13,
-    runnerLengths: [500, 450, 400, 350, 300, 250],
-    drawer: { maxHeight: 400, minWidth: 250, maxWidth: 1000, boxMax: 200, lift: 15 },
+    // Drawers. Runner type, lengths and box clearances live in js/hardware.js.
+    drawer: { maxHeight: 400, minWidth: 250, maxWidth: 1000, boxMax: 200 },
     // Wardrobe rows (clear heights, mm)
     wardrobe: { lowerRow: 220, topMin: 300, hangMin: 900, hangMax: 1500 }
   },
@@ -137,22 +135,9 @@ MJERA.config = {
     drillPerHole: 0.12,
     handlingPerPart: 1.2,    // labelling, sorting
     qcBase: 15, qcPerPart: 0.6,
-    hardware: {
-      cam: 0.35,             // Minifix cam + bolt + cap
-      dowel: 0.03,
-      backScrew: 0.03,
-      hinge: 4.2,            // clip-on soft-close cup hinge incl. plate
-      pushLatch: 3.5,
-      runner: 9,             // pair of full-extension ball-bearing runners, push-to-open
-      frontScrew: 0.05,
-      rail: 6,               // wardrobe rail cut to length + 2 supports
-      hanger: 7,             // concealed cabinet hanger + share of wall rail
-      leg: 6,
-      bracket: 0.4,
-      wallFix: 1.5           // L-bracket + screws + plug, per bracket
-    },
+    // Hardware prices live in js/hardware.js, next to the article numbers.
     drawerAssembly: 5,       // gluing and squaring one drawer box
-    preinstallPerFitting: 0.12, // fitting dowels, bolts, cams, hinges before shipping
+    preinstallPerFitting: 0.12, // fitting dowels, bolts, cams, hinges and plates before shipping
     margin: 1.3,             // workshop margin on cost
     vat: 0.21,               // Montenegro standard VAT
     assembly: { base: 35, perPart: 1.8 },

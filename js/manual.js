@@ -124,8 +124,8 @@
     page(T('What is in the boxes'), `<div class="two"><table><thead><tr><th>${T('Package')}</th><th>${T('IDs')}</th><th>${T('Part')}</th><th>${T('Size (mm)')}</th></tr></thead><tbody>
       ${groups.map(g => `<tr><td>#${g.pkg} ${esc(T(cut.PKG_NAMES[g.pkg]))}</td><td>${g.ids.join(' ')}</td><td>${esc(T(g.name))}</td><td>${g.L} × ${g.Wd}</td></tr>`).join('')}
       </tbody></table><table><thead><tr><th>${T('#6 Hardware')}</th><th>${T('Qty')}</th></tr></thead><tbody>
-      ${cut.hardware.map(x => `<tr><td>${esc(T(x.name, x.vars))}</td><td>${x.qty}</td></tr>`).join('')}</tbody></table></div>
-      <p class="muted">${T('Dowels, cam bolts, cams and hinge cups come already fitted to the panels. Drawer boxes come glued and square.')}</p>`);
+      ${cut.hardware.map(x => `<tr><td>${esc(T(x.name, x.vars))}${x.article ? ` <span class="muted">${esc(x.article)}</span>` : ''}</td><td>${x.qty}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted">${T('Dowels, cam bolts, cams, hinges and hinge plates come already fitted to the panels. Drawer boxes come glued and square.')}</p>`);
 
     // Build steps
     let n = 1;
@@ -203,8 +203,13 @@
     const fronts = cut.parts.filter(p => p.kind === 'drawerFront');
     if (fronts.length) {
       page(T('Drawers'), `<div class="step"><div class="text">${partsList(cut, fronts.map(p => p.id))}
-        <ol><li>${T('Building from cut files? Glue the dowels, join the two sides to the box front and back, and screw the bottom on from below. Check the box is square.')}</li>
-        <li>${T('Pull each runner apart. Screw the cabinet half to the bay wall, 20 mm back from the front edge, and the drawer half to the box side. Follow the runner leaflet for the height.')}</li>
+        ${cut.hw.runner === 'under'
+          ? `<ol><li>${T('Building from cut files? Glue the dowels and join the sides to the box front, slide the bottom into the grooves, then glue the back on top of the bottom and screw the bottom up into it. Check the box is square.')}</li>
+        <li>${T('Drill the rear-hook holes in the box back and screw the locking devices under the front of the bottom, using the runner maker\'s template.')}</li>
+        <li>${T('Screw a runner to each bay wall at the height and setback in the runner leaflet. The fronts are inset, so add the front thickness ({t} mm) to the setback.', { t: design.t })}</li>
+        <li>${T('Pull the runners out, set the box on them and push it back until the locking devices click.')}</li>`
+          : `<ol><li>${T('Building from cut files? Glue the dowels, join the two sides to the box front and back, and screw the bottom on from below. Check the box is square.')}</li>
+        <li>${T('Pull each runner apart. Screw the cabinet half to the bay wall, 20 mm back from the front edge, and the drawer half to the box side. Follow the runner leaflet for the height.')}</li>`}
         <li>${T('Slide the box in. Hold the drawer front in the opening with an even 2 mm gap all round and screw it on from inside the box with the 4×30 screws.')}</li></ol></div>
         <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true })}</div></div>`, n++);
     }
@@ -214,7 +219,9 @@
     if (doors.length) {
       page(T('Doors'), `<div class="step"><div class="text">${partsList(cut, doors.map(p => p.id))}
         <ol><li>${T('Hook each hinge onto its mounting plate at the front, then press the back until it clicks.')}</li>
-        <li>${T('Fit the push latch on the side opposite the hinges, so a push opens the door.')}</li>
+        <li>${T(cut.hw.opener === 'tipon'
+          ? 'Screw the TIP-ON adapter plate to the wall opposite the hinges, set back 22 mm plus the door thickness, near the top of the door. For a pair of doors, fix it under the shelf above, close to where the doors meet. Click the TIP-ON unit in and stick the catch plate to the door.'
+          : 'Fit the push latch on the side opposite the hinges, so a push opens the door.')}</li>
         <li>${T('Door crooked? Adjust the hinge screws with a PH2: front screw = depth, middle = height, rear = side to side.')}</li></ol></div>
         <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true })}</div></div>`, n++);
     }

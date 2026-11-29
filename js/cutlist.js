@@ -10,11 +10,13 @@
  *  - Back: one overlay back, split on shelf lines when taller than a sheet, pre-drilled so the
  *    screw holes double as a template. Without backs, every row gets an end brace on each side.
  *    Carcass parts are shallower by the back thickness, so the outer depth stays as designed.
- *  - Inset doors: 35 mm clip-on cup hinges, push latch. One door hinged on the left wall of the bay;
- *    bays wider than build.doorPairOver get a pair, the right leaf hinged on the right wall
- *    (its hinges sit 16 mm higher, so plates on both faces of a divider never meet).
- *  - Drawers: inset front screwed to a glued box (two sides, box front and back between them,
- *    thin bottom screwed on from below) on side-mounted full-extension runners.
+ *  - Inset doors: 35 mm clip-on cup hinges (free-swinging) and a push-to-open unit. One door hinged
+ *    on the left wall of the bay; bays wider than build.doorPairOver get a pair, the right leaf hinged
+ *    on the right wall (its hinges sit 16 mm higher, so plates on both faces of a divider never meet).
+ *  - Drawers: inset front screwed to a glued box (two sides, box front and back between them).
+ *    Side-mounted runners: thin bottom screwed on from below. Undermount runners (Blum TANDEM):
+ *    bottom in a groove 13 mm up, back standing on the bottom, box width from the runner's rule.
+ *  - Brand, article numbers, prices and the dimensions above come from js/hardware.js.
  *  - Wardrobes: one rail with two supports in every bay of the hanging row.
  *  - Wall fixing: L-brackets on top of the top shelf for units taller than build.wallFixOver;
  *    wall-hung units use concealed cabinet hangers.
@@ -104,10 +106,12 @@
     }));
 
     // Doors: one leaf hinged left, or a pair in wide bays
-    let hinges = 0, latches = 0;
+    const HW = MJERA.hardware;
+    const hs = HW.spec('hinge'), os = HW.spec('opener'), rs = HW.spec('runner'), sc = HW.spec('screws');
+    let hinges = 0, openers = 0, openersLong = 0, screws4 = 0;
     const g = C.build.doorGap;
     const hingeXs = L => {
-      const n = L > 2000 ? 5 : L > 1600 ? 4 : L > 900 ? 3 : 2;
+      const n = HW.hingesFor(L);
       const inset = L < 400 ? Math.max(50, L / 4) : 100;
       return Array.from({ length: n }, (_, i) => r1(inset + (L - 2 * inset) * i / (n - 1)));
     };
@@ -120,45 +124,74 @@
         right: verticalAt[row.r + ':' + (c.j === row.cells.length - 1 ? W - t : row.dividers[c.j])]
       };
       (c.pair ? ['left', 'right'] : ['left']).forEach(side => {
-        const xs = hingeXs(L).map(x => side === 'right' ? x + 16 : x);
-        hinges += xs.length; latches += 1;
+        const xs = hingeXs(L).map(x => side === 'right' ? x + hs.pairOffset : x);
+        hinges += xs.length;
+        if (os.longOver && L > os.longOver && HW.item('openerLong')) openersLong++; else openers++;
         add({ id: nextId('D'), name: c.pair ? (side === 'left' ? 'Door left' : 'Door right') : 'Door', kind: 'door', L, Wd, T: t, group: 'carcass',
           edges: banded ? ['L1', 'L2', 'W1', 'W2'] : [],
-          holes: xs.map(x => ({ face: 'inside', x, y: 22.5, d: 35, depth: 13, use: 'hinge cup (y from hinge edge)' })), cell: c.key, row: row.r, side });
+          holes: xs.map(x => ({ face: 'inside', x, y: hs.cupY, d: hs.cupD, depth: hs.cupDepth, use: 'hinge cup (y from hinge edge)' })), cell: c.key, row: row.r, side });
         const wall = walls[side];
         const face = (side === 'left' ? 'right face' : 'left face') + (wall.kind === 'end' ? ' (inside)' : '');
-        xs.forEach(xh => [37 + t, 69 + t].forEach(y => wall.holes.push({ face, x: r1(g + xh), y, d: 5, depth: 12, use: 'hinge plate' })));
+        xs.forEach(xh => hs.plateHoles.forEach(([dx, dy]) => wall.holes.push({ face, x: r1(g + xh + dx), y: hs.plateLine + t + dy, d: hs.plateD, depth: hs.plateDepth, use: 'hinge plate' })));
       });
     }));
 
-    // Drawers: inset front + glued box on side-mounted runners
+    // Drawers: inset front + glued box, on side-mounted or undermount runners (js/hardware.js)
     let drawers = 0, frontScrews = 0, backScrews = 0;
     const dr = C.build.drawer;
+    const under = rs.mount === 'under';
     rows.forEach(row => row.cells.forEach(c => {
       if (c.front !== 'drawer') return;
       drawers++;
       const fL = r1(c.w - 2 * g), fW = r1(c.h - 2 * g);
-      const boxW = r1(c.w - 2 * C.build.runnerGap), boxD = design.runner;
       const boxH = Math.max(60, Math.min(dr.boxMax, Math.round(c.h - 60)));
-      const inL = r1(boxW - 2 * t);
-      const ys = [Math.round(boxH * 0.25), Math.round(boxH * 0.75)];
-      const sx = [r1(inL * 0.15), r1(inL * 0.85)];
+      const inL = r1(under ? c.w - rs.innerDeduct : c.w - 2 * rs.sideGap - 2 * t);   // between the sides
+      const boxW = r1(inL + 2 * t);
+      const sideL = under ? design.runner - rs.lengthDeduct : design.runner;
+      const boxBase = rs.lift + (under ? 0 : backT);   // lower edge of the box front above the bay floor
       const meta = { cell: c.key, row: row.r };
+
+      // Undermount: bottom sits in a groove, the back stands on the bottom.
+      const gr = under ? { y: rs.bottomRecess, w: r1(backT + rs.groove.extra), depth: rs.groove.depth } : null;
+      const backY0 = under ? r1(gr.y + backT) : 0;            // lower edge of the box back, from the side's lower edge
+      const backH = r1(boxH - backY0);
+      const ysFront = under ? [Math.max(Math.round(boxH * 0.25), gr.y + gr.w + 12), Math.round(boxH * 0.75)] : [Math.round(boxH * 0.25), Math.round(boxH * 0.75)];
+      const ysBack = under ? [Math.round(backH * 0.25), Math.round(backH * 0.75)] : ysFront;
+      const sx = [r1(inL * 0.15), r1(inL * 0.85)];
+      const groove = len => ({ face: 'inside', x: '0 → ' + len, y: gr.y, d: 'groove ' + gr.w, depth: gr.depth, use: 'groove for drawer bottom (y = lower edge)' });
+
       add({ id: nextId('F'), name: 'Drawer front', kind: 'drawerFront', L: fL, Wd: fW, T: t, group: 'carcass',
         edges: banded ? ['L1', 'L2', 'W1', 'W2'] : [],
-        holes: sx.flatMap(x => ys.map(y => ({ face: 'inside', x: r1((fL - inL) / 2 + x), y: r1(dr.lift + backT - g + y), d: 3, depth: 10, use: 'pilot (drawer-front screw)' }))), ...meta });
-      for (let k = 0; k < 2; k++) add({ id: nextId('S'), name: 'Drawer side', kind: 'drawerSide', L: boxD, Wd: boxH, T: t, group: 'carcass',
+        holes: sx.flatMap(x => ysFront.map(y => ({ face: 'inside', x: r1((fL - inL) / 2 + x), y: r1(boxBase - g + y), d: 3, depth: 10, use: 'pilot (drawer-front screw)' }))), ...meta });
+      for (let k = 0; k < 2; k++) add({ id: nextId('S'), name: 'Drawer side', kind: 'drawerSide', L: r1(sideL), Wd: boxH, T: t, group: 'carcass',
         edges: banded ? ['L1'] : [],
-        holes: [t / 2, boxD - t / 2].flatMap(x => ys.map(y => ({ face: 'inside', x, y, d: 8, depth: 12, use: 'dowel (glue)' }))), ...meta });
-      ['Drawer box front', 'Drawer box back'].forEach((name, k) => add({ id: nextId('S'), name, kind: 'drawerEnd', L: inL, Wd: boxH, T: t, group: 'carcass',
+        holes: ysFront.map(y => ({ face: 'inside', x: t / 2, y, d: 8, depth: 12, use: 'dowel (glue)' }))
+          .concat(ysBack.map(y => ({ face: 'inside', x: r1(sideL - t / 2), y: r1(backY0 + y), d: 8, depth: 12, use: 'dowel (glue)' })))
+          .concat(under ? [groove(r1(sideL))] : []), ...meta });
+      const endDowels = ys => [[0, 'end 0'], [inL, 'end 1']].flatMap(([xe, f]) => ys.map(y => ({ face: 'edge ' + f, x: xe, y, d: 8, depth: 25, use: 'dowel (glue)' })));
+      add({ id: nextId('S'), name: 'Drawer box front', kind: 'drawerEnd', L: inL, Wd: boxH, T: t, group: 'carcass',
         edges: banded ? ['L1'] : [],
-        holes: [[0, 'end 0'], [inL, 'end 1']].flatMap(([xe, f]) => ys.map(y => ({ face: 'edge ' + f, x: xe, y, d: 8, depth: 25, use: 'dowel (glue)' })))
-          .concat(k === 0 ? sx.flatMap(x => ys.map(y => ({ face: 'front', x, y, d: 4.5, depth: 'through', use: 'drawer-front screw' }))) : []), ...meta }));
-      const bottomHoles = [t / 2, boxD - t / 2].flatMap(y => along(40, boxW - 40, 250).map(x => [x, y]))
-        .concat([t / 2, boxW - t / 2].flatMap(x => along(40, boxD - 40, 250).slice(1, -1).map(y => [x, y])));
-      add({ id: nextId('S'), name: 'Drawer bottom', kind: 'drawerBottom', L: boxW, Wd: boxD, T: backT, group: 'back', edges: [],
+        holes: endDowels(ysFront)
+          .concat(sx.flatMap(x => ysFront.map(y => ({ face: 'front', x, y, d: 4.5, depth: 'through', use: 'drawer-front screw' }))))
+          .concat(under ? [groove(inL)] : []), ...meta });
+      add({ id: nextId('S'), name: 'Drawer box back', kind: 'drawerEnd', L: inL, Wd: backH, T: t, group: 'carcass',
+        edges: banded ? ['L1'] : [], holes: endDowels(ysBack), ...meta });
+
+      let bL, bW, bottomHoles;
+      if (under) {
+        // Fits the side and front grooves (1 mm play each), runs under the back to the rear of the box.
+        bL = r1(inL + 2 * (gr.depth - 1));
+        bW = r1(sideL - t + gr.depth - 1);
+        bottomHoles = along(40, bL - 40, 250).map(x => [x, bW - t / 2]);   // screwed up into the back
+      } else {
+        bL = boxW; bW = sideL;
+        bottomHoles = [t / 2, sideL - t / 2].flatMap(y => along(40, boxW - 40, 250).map(x => [x, y]))
+          .concat([t / 2, boxW - t / 2].flatMap(x => along(40, sideL - 40, 250).slice(1, -1).map(y => [x, y])));
+      }
+      add({ id: nextId('S'), name: 'Drawer bottom', kind: 'drawerBottom', L: bL, Wd: bW, T: backT, group: 'back', edges: [],
         holes: bottomHoles.map(([x, y]) => ({ face: 'underside', x: r1(x), y: r1(y), d: 4, depth: 'through + countersink', use: 'back screw' })), ...meta });
       dowels += 8; frontScrews += 4; backScrews += bottomHoles.length;
+      screws4 += sc.runnerPerSide * 2 * (under ? 1 : 2) + (under && HW.item('lock') ? 4 : 0);
     }));
 
     // Wardrobe rails
@@ -215,33 +248,45 @@
     } else if (design.baseKind === 'legs') {
       legs = W > 1200 ? 6 : 4;
     }
+    screws4 += (openers + openersLong) * sc.opener + rails * 2 * sc.railSupport + legs * sc.leg;
     const wallHung = !!design.product.wall;
     const wallBrackets = wallHung || H <= C.build.wallFixOver ? 0 : W > 1600 ? 3 : 2;
     const hangers = wallHung ? (W > 1600 ? 3 : 2) : 0;
 
+    const line = HW.line;
+    const tipon = os.kind === 'tipon';
     const hardware = [
-      { id: 'cam', name: 'Minifix 15 cam + bolt + cover cap', qty: cams },
-      { id: 'dowel', name: 'Beech dowel Ø8×35', qty: dowels },
-      { id: 'backScrew', name: 'Back screw 3.5×16 countersunk', qty: backScrews },
-      { id: 'hinge', name: 'Clip-on cup hinge 35 mm, inset, soft-close (with plate)', qty: hinges },
-      { id: 'pushLatch', name: 'Push-to-open latch', qty: latches },
-      { id: 'runner', name: 'Full-extension drawer runner {l} mm, push-to-open (pair)', vars: { l: design.runner }, qty: drawers },
-      { id: 'frontScrew', name: 'Drawer-front screw 4×30', qty: frontScrews },
-      { id: 'rail', name: 'Wardrobe rail with 2 supports (cut to bay width)', qty: rails },
-      { id: 'leg', name: 'Steel leg {h} mm', vars: { h: C.build.legHeight }, qty: legs },
-      { id: 'bracket', name: 'Angle bracket 30 mm + screws (plinth to bottom)', qty: brackets },
-      { id: 'wallFix', name: 'Wall L-bracket + screw + universal plug', qty: wallBrackets },
-      { id: 'hanger', name: 'Concealed cabinet hanger + wall rail', qty: hangers }
-    ].filter(x => x.qty > 0);
+      line('cam', cams),
+      line('dowel', dowels),
+      line('backScrew', backScrews),
+      line('hinge', hinges),
+      line('plate', hinges),
+      line('plateScrew', hinges * hs.plateHoles.length),
+      line('cupScrew', hinges * sc.cup),
+      line('opener', openers),
+      line('openerLong', openersLong),
+      tipon ? line('adapter', openers) : null,
+      tipon ? line('adapterLong', openersLong) : null,
+      line('runner', drawers, { l: design.runner }, design.runner),
+      under ? line('lock', drawers) : null,
+      line('frontScrew', frontScrews),
+      line('rail', rails),
+      line('leg', legs, { h: C.build.legHeight }),
+      line('bracket', brackets),
+      line('wallFix', wallBrackets),
+      line('hanger', hangers),
+      line('screw4x16', screws4)
+    ].filter(x => x && x.qty > 0);
 
     const edgeMeters = parts.reduce((m, p) => m + p.edges.reduce((s, e) => s + (e[0] === 'L' ? p.L : p.Wd), 0), 0) / 1000;
     const holes = parts.reduce((n, p) => n + p.holes.length, 0);
     const cutMeters = parts.reduce((m, p) => m + p.L + p.Wd, 0) / 1000;
     const areaM2 = parts.filter(p => p.group === 'carcass').reduce((a, p) => a + p.L * p.Wd, 0) / 1e6;
-    const preinstalled = cams * 2 + dowels / 2 + hinges + latches;   // fittings we fit before shipping
+    const preinstalled = cams * 2 + dowels / 2 + hinges * 2 + openers + openersLong;   // fittings we fit before shipping (hinges + plates)
 
     const grain = !!(material.grain || color.grain);
-    return { parts, hardware, edgeMeters, holes, cutMeters, areaM2, grain, preinstalled, wallBrackets, hangers, drawers, rails, PKG_NAMES };
+    return { parts, hardware, edgeMeters, holes, cutMeters, areaM2, grain, preinstalled, wallBrackets, hangers, drawers, rails, PKG_NAMES,
+      hw: { brand: HW.brand().name, opener: os.kind, runner: rs.mount } };
   }
 
   function grouped(cut) {
