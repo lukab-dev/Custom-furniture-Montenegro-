@@ -1,0 +1,21 @@
+{
+  "suppliers": {
+    "okov": null,
+    "dekoriva": {
+      "name": "Dekoriva Co d.o.o.",
+      "file": "dekoriva.json",
+      "syncedAt": "2026-11-29T10:12:41.110Z",
+      "items": 0,
+      "priced": 0
+    }
+  },
+  "prices": {
+    "file": "prices.json",
+    "generatedAt": "2026-11-29T10:12:41.113Z",
+    "unmapped": 18,
+    "problems": 0
+  },
+  "changes": {
+    "file": "changes.json"
+  }
+}

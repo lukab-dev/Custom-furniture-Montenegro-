@@ -1,0 +1,13 @@
+{
+  "supplier": "dekoriva",
+  "name": "Dekoriva Co d.o.o.",
+  "source": "https://dekoriva.me",
+  "syncedAt": "2026-11-29T10:12:41.110Z",
+  "currency": "EUR",
+  "priceNote": "Imported from suppliers/dekoriva/pricelist.csv (their quote). The website publishes no prices.",
+  "counts": {
+    "items": 0,
+    "priced": 0
+  },
+  "items": []
+}
