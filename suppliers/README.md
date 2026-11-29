@@ -74,7 +74,7 @@ the scope. Okov's whole shop is about 46,000 products, mostly tools and garden; 
 ## Dekoriva: the price list
 
 Open `dekoriva/pricelist.csv` in Excel/Numbers/LibreOffice, one row per decor + thickness + sheet size.
-Commas or semicolons both work, as do `12,50` and `12.50`.
+Comma- or semicolon-separated both work (whichever the header row uses), as do `12,50` and `12.50`.
 
 | Column | Meaning |
 |---|---|
@@ -101,3 +101,25 @@ run `node suppliers/sync.mjs prices`. `prices.json` then lists the current price
 `unmapped` (keys with no item yet) and `problems` (mapped item gone or out of stock).
 
 `per` divides a pack price: a bag of 100 dowels mapped to `dowel` gets `"per": 100`.
+
+## What is known about Dekoriva's range (checked 29 Nov 2026)
+
+- Their site currently names **Kaindl** and **Falco** as board brands; a 2020 investment-agency brochure also lists
+  them as importer for **Kronospan**. Egger appears only in leftover page text and is not confirmed.
+- They publish no decor list, stock or prices anywhere. `pricelist.csv` is therefore pre-filled with the makers'
+  own current 18 mm melamine ranges (88 Falco, 180 Kronospan decor/texture rows) with code, name, texture, grain and
+  a swatch colour, and with `price_eur` and `in_stock` empty. Delete the rows Dekoriva does not carry and add prices
+  from their quote.
+- **Kaindl is not included.** Kaindl's legal notice forbids storing its catalogue in a database without consent.
+  Ask Dekoriva for their Kaindl list and add those rows by hand.
+- Format and thickness come from the makers: both list 2800 × 2070 mm with 18 mm as the stock thickness
+  (Falco also 5605 × 2070; Kronospan 8–38 mm on request). Kronospan codes are written as on kronospan.com
+  (`K190 PE`, not `0190 PE`).
+- `hex` is the average colour of the maker's swatch photo: good enough for a configurator swatch, not for
+  colour matching.
+
+Reference only, **not Dekoriva's prices**: another Podgorica supplier (kips.me, prices incl. VAT, same date) lists
+18 mm Kronospan white melamine at 14.39–15.15 €/m² (about 83–88 € per 2800 × 2070 sheet), wood decors mostly
+18.65–25.45 €/m², Kaindl decors 17.39–22.95 €/m², white 3 mm HDF backing 26.89 € per sheet and 18 mm birch
+plywood 2500 × 1250 at 104.15 € per sheet. The placeholders in `js/config.js` (52 € melamine sheet, 28 € back)
+are well below that.

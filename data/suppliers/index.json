@@ -12,14 +12,14 @@
     "dekoriva": {
       "name": "Dekoriva Co d.o.o.",
       "file": "dekoriva.json",
-      "syncedAt": "2026-11-29T10:23:02.893Z",
-      "items": 0,
+      "syncedAt": "2026-11-29T10:38:32.706Z",
+      "items": 268,
       "priced": 0
     }
   },
   "prices": {
     "file": "prices.json",
-    "generatedAt": "2026-11-29T10:23:02.899Z",
+    "generatedAt": "2026-11-29T10:38:32.714Z",
     "unmapped": 18,
     "problems": 0
   },

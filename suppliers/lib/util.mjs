@@ -43,6 +43,9 @@ export function parseCsv(text) {
   const rows = [];
   let row = [], cell = '', quoted = false;
   text = text.replace(/^\uFEFF/, '');
+  // Excel in this region saves with semicolons: take whichever the header row uses.
+  const head0 = text.split(/\r?\n/).find(l => l.trim() && !l.trim().startsWith('#')) || '';
+  const sep = (head0.match(/;/g) || []).length > (head0.match(/,/g) || []).length ? ';' : ',';
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
@@ -50,7 +53,7 @@ export function parseCsv(text) {
       else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === ',' || c === ';') { row.push(cell); cell = ''; }
+    else if (c === sep) { row.push(cell); cell = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
       row.push(cell); cell = '';

@@ -60,6 +60,7 @@ test('prices in local and plain notation', () => {
 test('csv with quotes, semicolons and comments', () => {
   const rows = parseCsv('# note\na;b\n"x, ""y""";2\n\n');
   assert.deepEqual(rows, [{ a: 'x, "y"', b: '2' }]);
+  assert.deepEqual(parseCsv('a,b\nx; y,2\n'), [{ a: 'x; y', b: '2' }]);
 });
 
 test('dekoriva price list', () => {
