@@ -235,10 +235,11 @@
     } else heroFallback();
 
     // Range tiles: rendered stills instead of drawings
-    setTimeout(() => {
-      if (!thumbs) thumbs = MJERA.view3d.thumbnails(C.products.map(showcase), 520, 650);
+    const shown = C.products.map(showcase);
+    MJERA.view3d.preload(shown.map(d => d.color)).then(() => {
+      if (!thumbs) thumbs = MJERA.view3d.thumbnails(shown, 520, 650);
       paintThumbs();
-    }, 60);
+    });
   }
   let thumbs = null;
   function paintThumbs() {
@@ -267,7 +268,7 @@
 
   function money(v) { return v ? '€' + v : t('Free'); }
   // close-up of a wood decor for colour buttons
-  const sw = c => { const u = MJERA.decor && MJERA.decor.swatch(c); return u ? `;background-image:url(${u});background-size:cover` : ''; };
+  const sw = c => { const u = c.image ? c.image.replace('.jpg', '-s.jpg') : MJERA.decor && MJERA.decor.swatch(c); return u ? `;background-image:url(${u});background-size:cover` : ''; };
 
   // Text built from config (re-run when the language changes)
   function relabel() {

@@ -40,7 +40,7 @@ The hero, the range tiles and the designer are rendered in real time with [three
 
 - **No build step.** three.js r187 plus OrbitControls and RoomEnvironment is checked in as one file, `vendor/three.bundle.min.js` (564 KB, about 145 KB gzipped). To rebuild it: `npm i esbuild three`, write an entry file that re-exports the names `js/view3d.js` uses, then `esbuild entry.js --bundle --minify --format=esm`.
 - **Fallback.** Without WebGL 2, or when the page is opened from `file://`, the site uses the SVG drawings from `js/preview.js`. The cube button in the designer switches between 3D and the flat front view, which keeps the drag-to-resize handles.
-- **Wood decors are recreated, not copied.** Each of the five Kronospan wood decors has a recipe written after studying the maker's swatch, and `js/decor.js` draws a seamless texture from it. The average colour is pulled onto the measured swatch colour. No supplier image is stored or shipped. They match the character of the decor (how straight, how knotty, how striped), not its exact print.
+- **Wood decors use Kronospan's own images** (`assets/decors/`), mirrored where a board is longer than the image. Permission was requested through the supplier and is not yet confirmed; `assets/decors/README.md` says how to switch back to the textures drawn by `js/decor.js`.
 - **Not yet:** ambient occlusion and real fittings (hinges, runners).
 
 ## Languages
@@ -85,6 +85,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 ## Before going live
 
+- [ ] **Get the yes for using Kronospan's decor images** in writing (email is enough) and keep it. Until then they are on the site at your own risk.
 - [ ] **Confirm the 14 Dekor decors with Dekoriva** (stock, price, texture). The import lists the makers' full ranges, not what Dekoriva carries, and has no prices yet. Swap any decor they do not stock in `js/config.js`.
 - [ ] **Calibrate every price in `js/config.js`** against real supplier and CNC quotes. The current numbers are placeholders.
 - [ ] Set `contactEmail`, `whatsapp` and the domain.
