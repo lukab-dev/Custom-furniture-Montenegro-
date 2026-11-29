@@ -61,6 +61,10 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - [ ] Have your workshop verify a cut list and drilling map on a test build, including the Minifix distance (34 mm) and the hinge plate set-back for your hinge brand.
 - [ ] Have a native speaker proofread `js/i18n.js`.
 
+## Research
+
+- [Pickawood](docs/research/pickawood.md): their hardware (standard Blum), materials, and which products come in budget, non-solid-wood materials.
+
 ## Ideas for later
 
 Drawers, per-row heights, units wider than one sheet (modules), wardrobes and sideboards as extra product types, a real 3D view (three.js), DXF export for CNC, and an admin view of orders.
