@@ -1,6 +1,6 @@
 # Mjera — furniture made to measure
 
-*Mjera* means "measure" (*po mjeri* = made to measure). It's an online furniture designer for Montenegro, aimed at the budget end of made-to-measure: board materials and standard fittings, no solid wood (see [the Pickawood research](docs/research/pickawood.md)).
+*Mjera* means "measure" (*po mjeri* = made to measure). It's an online furniture designer for Montenegro. Everything is built from board materials with standard fittings, no solid wood (see [the Pickawood research](docs/research/pickawood.md)). The site sells on fit and quality: it never calls itself cheap or explains why prices are low.
 
 ## The range
 
@@ -12,7 +12,7 @@
 | **Wall board** | 60–240 × 22–90 | 20 · 24 · 32 | Wall-hung on cabinet hangers; always has a back |
 | **Wardrobe** | 50–240 × 180–240 | 45 · 60 | Low rows, one hanging row with rails, top row |
 
-Materials, cheapest first: **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
+Materials, in price order (not shown as such on the site): **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
 
 ## How it works
 
@@ -27,6 +27,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 
 It deploys as-is to GitHub Pages, Netlify, Cloudflare Pages and similar hosts.
+
+## Design
+
+One neutral palette with a single orange accent, Inter Tight for headings and Inter for text. Surfaces are separated by space and tone instead of borders. Furniture is drawn in one-point perspective from eye height, so low pieces show their top, with wood grain on the oak and walnut decors and a soft floor shadow. All tokens (colours, radii, type) are at the top of `css/styles.css`. Motion is limited to fade-ins and a cross-fade when switching product, and is switched off for visitors who ask for reduced motion.
 
 ## Languages
 

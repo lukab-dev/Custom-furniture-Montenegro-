@@ -1,6 +1,6 @@
 /*
  * Mjera — business configuration.
- * Mjera makes budget made-to-measure furniture: lowboards, sideboards, shelves, wall boards
+ * Mjera makes made-to-measure furniture: lowboards, sideboards, shelves, wall boards
  * and wardrobes, in board materials only (see docs/research/pickawood.md).
  * All prices are PLACEHOLDERS in EUR incl. 21% VAT logic below.
  * Calibrate them against real quotes from your board supplier / CNC shop.
@@ -85,11 +85,11 @@ MJERA.config = {
     { id: 'mosaic',  name: 'Mosaic',  desc: 'Irregular rhythm. Shuffle until it feels right.' }
   ],
 
-  // Budget range: no solid wood. Dekor is the entry material, Multiplex and lacquered MDF are upgrades.
+  // Board materials only. Dekor is the entry material; the site does not advertise it as the cheap option.
   materials: [
     {
       id: 'mel', name: 'Dekor (melamine board)', short: 'Dekor',
-      desc: '18 mm melamine-faced board, 1 mm ABS edging on visible edges. Our lowest price.',
+      desc: '18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.',
       sheet: [2800, 2070], pricePerSheet: 52, grain: false,
       edgeBanding: true, edgePerM: 1.4, finishPerM2: 0,
       back: { name: 'HDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 28 },

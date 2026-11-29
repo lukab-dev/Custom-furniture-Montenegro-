@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mjera — furniture made to measure in Montenegro</title>
   <meta name="description" content="Lowboards, sideboards, shelves, wall boards and wardrobes made to your size. See the price as you design. We cut, drill and deliver anywhere in Montenegro, or you download the cut files and build it yourself.">
-  <meta name="theme-color" content="#15171a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e4572e'/%3E%3Cpath d='M7 22V10l9 8 9-8v12' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#fafaf9">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c0c0d'/%3E%3Cpath d='M7 22V10l9 8 9-8v12' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="site-header">
     <a class="logo" href="#top" aria-label="Mjera home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22V10l9 8 9-8v12"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 22V10l9 8 9-8v12"/></svg>
       <span>mjera</span>
     </a>
     <nav class="nav">
@@ -29,39 +29,39 @@
       <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
       <button type="button" data-lang="nas" aria-pressed="false" title="Naš jezik">NAŠ</button>
     </div>
-    <a class="btn btn-small btn-accent" href="#configure">Start designing</a>
+    <a class="btn btn-small btn-dark" href="#configure">Start designing</a>
   </header>
 
   <main id="top">
     <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Made to measure · Montenegro</p>
-          <h1>Furniture cut to your centimetre. <em>Priced like flat-pack.</em></h1>
-          <p class="lede">Lowboards, sideboards, shelves, wall boards and wardrobes. Set the size, choose doors and drawers, and watch the price as you go. We cut, drill and deliver anywhere in Montenegro, or you download the cut files and build it yourself.</p>
-          <div class="hero-ctas">
-            <a class="btn btn-accent" href="#configure">Start designing</a>
-            <a class="btn btn-ghost" href="#range">See the range</a>
-          </div>
-          <ul class="hero-facts">
-            <li><strong>1 cm</strong><span>size steps, any width</span></li>
-            <li><strong>2–3 weeks</strong><span>from order to your door</span></li>
-            <li><strong id="hero-export-price">Free</strong><span>DIY cut files</span></li>
-          </ul>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span>Made to measure · Montenegro</p>
+        <h1>Furniture cut to your centimetre. <em>Designed by you.</em></h1>
+        <p class="lede">Lowboards, sideboards, shelves, wall boards and wardrobes. Set the size, choose doors and drawers, and watch the price as you go. We cut, drill and deliver anywhere in Montenegro, or you download the cut files and build it yourself.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-dark" href="#configure">Start designing</a>
+          <a class="btn btn-ghost" href="#range">See the range</a>
         </div>
-        <div class="hero-visual" id="hero-visual" aria-hidden="true"></div>
       </div>
+      <div class="hero-visual" id="hero-visual" aria-hidden="true"></div>
+      <ul class="hero-facts">
+        <li><strong>1 cm</strong><span>size steps, any width</span></li>
+        <li><strong>2–3 weeks</strong><span>from order to your door</span></li>
+        <li><strong id="hero-export-price">Free</strong><span>DIY cut files</span></li>
+      </ul>
     </section>
 
     <section id="range" class="section">
-      <p class="eyebrow">The range</p>
-      <h2 class="section-title">Five pieces. Any size.</h2>
-      <div class="cards" id="range-grid"></div>
+      <div class="section-head">
+        <p class="eyebrow">The range</p>
+        <h2 class="section-title">Five pieces. Any size.</h2>
+      </div>
+      <div class="tiles" id="range-grid"></div>
     </section>
 
     <section id="configure" class="configurator" aria-label="Furniture designer">
       <div class="config-head">
-        <div>
+        <div class="section-head">
           <p class="eyebrow">Designer</p>
           <h2 class="section-title">Make it yours</h2>
         </div>
@@ -233,9 +233,11 @@
     </section>
 
     <section id="materials" class="section">
-      <p class="eyebrow">Materials</p>
-      <h2 class="section-title">Board, not solid wood. That keeps the price down.</h2>
-      <p class="section-lede">Solid wood is what makes made-to-measure furniture expensive. We build from three board materials and standard fittings that any good workshop stocks.</p>
+      <div class="section-head">
+        <p class="eyebrow">Materials</p>
+        <h2 class="section-title">Three materials, made to last.</h2>
+      </div>
+      <p class="section-lede">Each one stays flat, is easy to keep clean and can be machined to the millimetre. All three come with the same fittings.</p>
       <div class="mats" id="material-cards"></div>
       <ul class="fittings">
         <li><strong>Soft-close hinges</strong><span>Clip-on, adjustable in three directions.</span></li>
@@ -246,8 +248,10 @@
     </section>
 
     <section id="how" class="section">
-      <p class="eyebrow">How it works</p>
-      <h2 class="section-title">From slider to your room in four steps</h2>
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 class="section-title">From slider to your room in four steps</h2>
+      </div>
       <ol class="steps">
         <li><span class="step-n">01</span><h3>Design</h3><p>Pick a piece and set its width, height and depth. Tap a compartment to give it a door or a drawer. The price updates live.</p></li>
         <li><span class="step-n">02</span><h3>Cut &amp; drill</h3><p>Your design becomes a precise cut list and drilling map. We order the boards and machine every panel on CNC.</p></li>
@@ -257,8 +261,10 @@
     </section>
 
     <section id="pricing" class="section">
-      <p class="eyebrow">Pricing</p>
-      <h2 class="section-title">Two ways to get it</h2>
+      <div class="section-head">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="section-title">Two ways to get it</h2>
+      </div>
       <div class="plans">
         <article class="plan">
           <h3>Cut files</h3>
@@ -282,15 +288,17 @@
             <li>Delivery from €0 (pickup) to €70 (north)</li>
             <li>Optional assembly &amp; wall fixing</li>
           </ul>
-          <a class="btn btn-accent btn-block" href="#configure">Get your price</a>
+          <a class="btn btn-light btn-block" href="#configure">Get your price</a>
         </article>
       </div>
     </section>
 
     <section id="faq" class="section faq">
-      <p class="eyebrow">Questions</p>
-      <h2 class="section-title">Good to know</h2>
-      <details><summary>Why is there no solid wood?</summary><p>Because it would double the price. Melamine board, birch plywood and lacquered MDF are stable, easy to keep clean and far cheaper to machine. That is how we keep made-to-measure affordable.</p></details>
+      <div class="section-head">
+        <p class="eyebrow">Questions</p>
+        <h2 class="section-title">Good to know</h2>
+      </div>
+      <details><summary>What is the furniture made of?</summary><p>Melamine board, birch plywood or lacquered MDF, all 18 mm thick. They stay flat, are easy to keep clean and can be machined to the millimetre, which is what made-to-measure needs. Doors have soft-close hinges and drawers run on full-extension runners.</p></details>
       <details><summary>How accurate is the online price?</summary><p>It's calculated from the actual sheets, cut length, holes and hardware your design needs. We confirm the final price before you pay. It only changes if something in the design has to change.</p></details>
       <details><summary>How long does it take?</summary><p>Usually 2–3 weeks: about a week for boards and machining, a few days for checking and packing, then delivery on a date that suits you.</p></details>
       <details><summary>How hard is it to assemble?</summary><p>One to three hours for two people, depending on the piece, with a screwdriver and a rubber mallet. Every order comes with its own step-by-step manual, and every part is labelled. You build it face-down, one row at a time: push the panels onto their pre-fitted dowels, turn the cam locks, screw on the pre-drilled back, then stand it up. No screw heads show on the outside.</p></details>
@@ -301,7 +309,8 @@
   </main>
 
   <footer class="site-footer">
-    <div class="logo logo-footer"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22V10l9 8 9-8v12"/></svg><span>mjera</span></div>
+    <p class="wordmark" aria-hidden="true">mjera</p>
+    <div class="logo logo-footer"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 22V10l9 8 9-8v12"/></svg><span>mjera</span></div>
     <p>Furniture made to measure, from Montenegro. · <a id="footer-mail" href="#">orders@mjera.me</a></p>
   </footer>
 
