@@ -12,6 +12,8 @@
 | **Wall board** | 60–240 × 22–90 | 20 · 24 · 32 | Wall-hung on cabinet hangers; always has a back |
 | **Wardrobe** | 50–240 × 180–240 | 45 · 60 | Low rows, one hanging row with rails, top row |
 
+Dekor colours are 14 Kronospan decors chosen from the supplier import (9 plain colours, 4 oaks, 1 walnut), each with its decor code in `js/config.js`; the code is shown under the swatches and printed in the order summary, cut list and manual.
+
 Materials, in price order (not shown as such on the site): **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
 
 ## How it works
@@ -81,6 +83,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 ## Before going live
 
+- [ ] **Confirm the 14 Dekor decors with Dekoriva** (stock, price, texture). The import lists the makers' full ranges, not what Dekoriva carries, and has no prices yet. Swap any decor they do not stock in `js/config.js`.
 - [ ] **Calibrate every price in `js/config.js`** against real supplier and CNC quotes. The current numbers are placeholders.
 - [ ] Set `contactEmail`, `whatsapp` and the domain.
 - [ ] The file package is **free during the test phase** (`exportPackage: 0`). To charge again, set a price (e.g. 29).

@@ -15,7 +15,7 @@
     const rows = [['Part IDs', 'Part', 'Qty', 'Length (mm, grain)', 'Width (mm)', 'Thickness (mm)', 'Material', 'Colour', 'Grain matters', 'Edge banding', 'Rotate allowed'].map(x => t(x))];
     MJERA.cutlist.grouped(cut).forEach(g => {
       const mat = t(g.group === 'back' ? design.material.back.name : design.material.name);
-      rows.push([g.ids.join(' '), t(g.name), g.qty, g.L, g.Wd, g.T, mat, t(design.color.name),
+      rows.push([g.ids.join(' '), t(g.name), g.qty, g.L, g.Wd, g.T, mat, t(design.color.name) + (design.color.code && g.group !== 'back' ? ` ${design.material.maker} ${design.color.code}` : ''),
         t(cut.grain ? 'yes' : 'no'), g.edges.join(' + ') || '-', t(cut.grain ? 'no' : 'yes')]);
     });
     return csv(rows);
@@ -50,7 +50,7 @@
     const lines = [
       t('{brand} {product} — {style}', { brand: C.brand, product: t(design.product.name), style: t(style.name) }),
       t('Outer size: {w} × {h} × {d} cm (W × H × D)', { w: state.width, h: state.height, d: state.depth }),
-      t('Material: {m}, {c}', { m: t(design.material.name), c: t(design.color.name) }),
+      t('Material: {m}, {c}', { m: t(design.material.name), c: t(design.color.name) + (design.color.code ? ` (${design.material.maker} ${design.color.code})` : '') }),
       t('Rows: {r} · Bays: {b} · Doors: {d} · Drawers: {w}', { r: design.R, b: design.rows.reduce((n, r) => n + r.cells.length, 0), d: cut.parts.filter(p => p.kind === 'door').length, w: cut.drawers }),
       t('Back panels: {yes} · Base: {base}', { yes: t(design.hasBack ? 'yes' : 'no'), base: t(design.product.wall ? 'Wall-hung' : { none: 'None', plinth: 'Plinth', legs: 'Legs' }[design.baseKind]) }),
       t('Panels: {p} · Sheets: {s} · Holes: {h}', { p: cut.parts.length, s: nest.reduce((n, g) => n + g.sheets.length, 0), h: cut.holes })

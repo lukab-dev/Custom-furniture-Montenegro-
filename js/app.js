@@ -351,7 +351,7 @@
     $('#material-desc').textContent = t(design.material.desc);
     $('#colors').innerHTML = design.material.colors.map(c =>
       `<button type="button" class="swatch${c.id === s.color ? ' is-on' : ''}" data-v="${c.id}" style="--c:${c.hex}" title="${t(c.name)}" aria-label="${t(c.name)}"></button>`).join('');
-    $('#color-name').textContent = t(design.color.name);
+    $('#color-name').textContent = t(design.color.name) + (design.color.code ? ` · ${design.material.maker} ${design.color.code}` : '');
     $('#back').checked = s.back;
     $('#assembly').checked = s.assembly;
     $('#delivery').value = s.delivery;

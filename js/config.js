@@ -56,7 +56,7 @@ MJERA.config = {
       limits: { width: { min: 50, max: 240 }, height: { min: 180, max: 240 }, depths: [45, 60], bay: [1000, 450], maxSpan: 1000 },
       bases: ['plinth', 'none'],
       defaults: { style: 'raster', width: 150, height: 220, depth: 60, rows: 3, density: 50, base: 'plinth', back: true, doors: ['1-0', '1-1', '2-0', '2-1'], drawers: ['0-0', '0-1'] },
-      show: { material: 'mel', color: 'grey' }
+      show: { material: 'mel', color: 'cashmere' }
     }
   ],
 
@@ -93,13 +93,25 @@ MJERA.config = {
       sheet: [2800, 2070], pricePerSheet: 52, grain: false,
       edgeBanding: true, edgePerM: 1.4, finishPerM2: 0,
       back: { name: 'HDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 28 },
+      // Kronospan decors picked from the supplier import (data/suppliers/dekoriva.json): the current, calm part of
+      // the range. hex is the average of the maker's swatch photo. code = decor + texture, as the workshop orders it.
+      // Stock and price at Dekoriva are not confirmed yet.
+      maker: 'Kronospan',
       colors: [
-        { id: 'white', name: 'Premium white', hex: '#f4f4f1' },
-        { id: 'grey',  name: 'Pebble grey',   hex: '#b4b2ac' },
-        { id: 'mist',  name: 'Mist blue',     hex: '#9fb3bd' },
-        { id: 'oak',   name: 'Natural oak',   hex: '#c9a679', grain: true },
-        { id: 'walnut',name: 'Walnut',        hex: '#6b4a33', grain: true },
-        { id: 'black', name: 'Black',         hex: '#2a2a2a' }
+        { id: 'white', name: 'Front White', hex: '#eff0ea', code: 'K101 PE' },
+        { id: 'cashmere', name: 'Cashmere', hex: '#cac3bb', code: 'K5981 BS' },
+        { id: 'macadamia', name: 'Macadamia', hex: '#d0c5b1', code: 'K681 PD' },
+        { id: 'clay', name: 'Clay Grey', hex: '#a19184', code: 'K096 SU' },
+        { id: 'sage', name: 'Smoke Green', hex: '#6a7765', code: 'K521 SU' },
+        { id: 'dusk', name: 'Dusk Blue', hex: '#718e8c', code: 'K097 SU' },
+        { id: 'sahara', name: 'Deep Sahara', hex: '#a76b51', code: 'K514 SU' },
+        { id: 'anthracite', name: 'Anthracite', hex: '#393d3c', code: 'K164 PE' },
+        { id: 'black', name: 'Black', hex: '#121816', code: 'K190 PE' },
+        { id: 'oak-white', name: 'White Coastland Oak', hex: '#e3d9c9', code: 'K080 PW', grain: true },
+        { id: 'oak-silk', name: 'Silk Primavera Oak', hex: '#c7ac8f', code: 'K694 PV', grain: true },
+        { id: 'oak', name: 'Gold Craft Oak', hex: '#c39973', code: 'K003 PW', grain: true },
+        { id: 'oak-coast', name: 'Coast Evoke Oak', hex: '#b08e68', code: 'K365 PW', grain: true },
+        { id: 'walnut', name: 'Tobacco Franklin Walnut', hex: '#604530', code: 'K547 RW', grain: true }
       ]
     },
     {

@@ -103,7 +103,7 @@
     const B = v => `<b>${esc(v)}</b>`;
     const and = arr => arr.map(B).join(T(' and '));
     page(T('Your assembly manual'), `<div class="cover"><div><p class="big">${esc(T(design.product.name))} · ${state.width} × ${state.height} × ${state.depth} cm</p>
-      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}<br>${T('{rows} rows · {bays} bays · {doors} doors · {drawers} drawers', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length, drawers: cut.drawers })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
+      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}${design.color.code ? ` (${esc(design.material.maker)} ${esc(design.color.code)})` : ''}<br>${T('{rows} rows · {bays} bays · {doors} doors · {drawers} drawers', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length, drawers: cut.drawers })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
       <p class="muted">${T('Design code {code}. Keep this manual: it is made for this piece only.', { code })}</p></div>
       <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true, dims: true })}</div></div>`);
 
