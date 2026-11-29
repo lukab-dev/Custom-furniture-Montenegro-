@@ -85,7 +85,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 ## Workshop machines
 
-The workshop cuts on a nesting CNC (Vigor) and drills on a Vitap point-to-point machine, which runs TpaCAD.
+The workshop cuts on a Poyraz Makina Vigor nesting CNC (Turkish, flat table, usually with a CNI NC500 control) and drills on a Vitap point-to-point machine, which runs TpaCAD.
 
 1. **Cut:** the nesting CNC cuts the sheets. Its file format is still open (see below).
 2. **Label:** a label is stuck on each part as it comes off the table. The label has a Code 128 barcode, and the barcode text is the program name, e.g. `MJ-1429FD-H2`.
@@ -101,7 +101,7 @@ About the `.tcn` programs (`js/cnc.js`):
 ## Before going live
 
 - [ ] **Vitap test part:** open one `.tcn` in TpaCAD at the workshop and drill one shelf and one end panel. Check: the file opens (header line `TPA\ALBATROS\EDICAD\01.00`), faces 1/2/4/6 land where expected, every diameter (3, 4, 4.5, 5, 8, 15, 35) has a tool, and the barcode reader opens the program by name. Ask which program folder the barcode lookup uses.
-- [ ] **Nesting CNC file format:** get one sample file the Vigor machine runs (the guys call it "PCNI"), plus the name of its control or CAM software. Then the ZIP can include nesting files too. Until then it gets `sheets.svg` and `cutlist.csv`.
+- [ ] **Nesting CNC file format:** get one sample file the Vigor machine runs (the guys call it "PCNI", probably the CNI control's own program format), the control model shown on its screen (e.g. NC500), and the software they draw or nest in. Then the ZIP can include nesting files too. Until then it gets `sheets.svg` and `cutlist.csv`.
 - [ ] Check that the label printer prints the barcodes sharply (module ≈ 0.32 mm, so 300 dpi or better).
 
 - [ ] **Get the yes for using Kronospan's decor images** in writing (email is enough) and keep it. Until then they are on the site at your own risk.
