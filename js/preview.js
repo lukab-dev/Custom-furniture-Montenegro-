@@ -35,10 +35,10 @@
     const PX = -420;                          // person stands left of the unit (centre x, mm)
     const left = opts.person ? Math.min(-pad, PX - 300) : -pad;
     const vbY = opts.person ? Math.min(-pad, top - 1800) : -pad;   // keep the person's head in view
-    const vbX = left, vbW = W + pad - left, vbH = top + pad * 0.6 - vbY;
+    const vbX = left, vbW = W + pad - left, vbH = top + (opts.mini ? 70 : pad * 0.6) - vbY;
     const Y = y => top - y;                   // floor coords -> svg
-    const f = 3400, k = f / (f + D);
-    const vx = W / 2, vy = Math.min(1500, top + 350);
+    const f = 2400, k = f / (f + D);
+    const vx = W / 2, vy = Math.min(1550, top + 600);   // eye height: low furniture is seen from above
     const toBack = (x, y) => [vx + (x - vx) * k, vy + (y - vy) * k];
     const line = mark(c);
 
@@ -50,19 +50,24 @@
       out.push(`<pattern id="${P}plyH" width="40" height="6" patternUnits="userSpaceOnUse"><rect width="40" height="6" fill="${edge}"/><rect y="2.4" width="40" height="1.2" fill="${shade(edge.startsWith('#') ? edge : '#d6b886', -0.2)}"/></pattern>`);
       out.push(`<pattern id="${P}plyV" width="6" height="40" patternUnits="userSpaceOnUse"><rect width="6" height="40" fill="${edge}"/><rect x="2.4" width="1.2" height="40" fill="${shade(edge.startsWith('#') ? edge : '#d6b886', -0.2)}"/></pattern>`);
     }
-    out.push(`<radialGradient id="${P}floorShadow"><stop offset="0" stop-color="#000" stop-opacity="${lift ? '.1' : '.22'}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`);
+    out.push(`<filter id="${P}blur" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="${lift ? 38 : 20}"/></filter>`);
+    out.push(`<linearGradient id="${P}sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>`);
+    if (color.grain) out.push(`<pattern id="${P}grain" width="150" height="600" patternUnits="userSpaceOnUse"><g fill="none" stroke="${shade(c, -0.3)}" stroke-width="1.6"><path d="M9 0v600" opacity=".22"/><path d="M31 0v600" opacity=".12"/><path d="M48 0c6 200-6 400 0 600" opacity=".2"/><path d="M77 0v600" opacity=".1"/><path d="M96 0c-5 220 5 380 0 600" opacity=".24"/><path d="M121 0v600" opacity=".14"/><path d="M139 0v600" opacity=".2"/></g></pattern>`);
     out.push('</defs>');
+    // finish layers on a flat face: wood grain (where the decor has one) and a soft diagonal light
+    const finish = (x, y, w, hh) => (color.grain ? `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(hh)}" fill="url(#${P}grain)"/>` : '') +
+      `<rect x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(hh)}" fill="url(#${P}sheen)"/>`;
 
-    if (!opts.mini) out.push(`<ellipse cx="${W / 2}" cy="${Y(0)}" rx="${W * 0.62}" ry="${Math.max(30, D * 0.18)}" fill="url(#${P}floorShadow)"/>`);
+    out.push(`<ellipse cx="${W / 2}" cy="${Y(0) + 4}" rx="${n1(W * (lift ? 0.42 : 0.5))}" ry="${Math.max(16, D * 0.07)}" fill="#000" opacity="${lift ? '.1' : '.26'}" filter="url(#${P}blur)"/>`);
     // Wall-hung: a soft shadow on the wall below the unit
-    if (lift) out.push(`<rect x="${n1(W * 0.03)}" y="${Y(lift)}" width="${n1(W * 0.94)}" height="${n1(Math.min(70, D * 0.25))}" fill="#000" opacity=".07"/>`);
+    if (lift) out.push(`<rect x="${n1(W * 0.04)}" y="${Y(lift) - 10}" width="${n1(W * 0.92)}" height="${n1(Math.min(80, D * 0.3))}" fill="#000" opacity=".16" filter="url(#${P}blur)"/>`);
 
     // Person for scale (1.75 m)
     if (opts.person) {
       const half = [[45, 1505], [180, 1440], [228, 1370], [252, 1010], [222, 815], [190, 815], [192, 1000], [168, 1270],
         [158, 960], [140, 520], [128, 70], [150, 0], [40, 0], [44, 70], [24, 860], [0, 885]];
       const body = half.concat(half.slice().reverse().map(([x, y]) => [-x, y]));
-      out.push(`<g fill="#a9adb3" opacity=".55"><ellipse cx="${PX}" cy="${Y(1638)}" rx="92" ry="112"/>` +
+      out.push(`<g fill="#c9c9c6" opacity=".7"><ellipse cx="${PX}" cy="${Y(1638)}" rx="92" ry="112"/>` +
         `<polygon points="${pts(body.map(([x, y]) => [PX + x, Y(y)]))}"/></g>`);
     }
 
@@ -75,6 +80,11 @@
     }
 
     const by = y => y + base + lift;          // body -> floor coords
+    // Top face, visible when the eye is above the unit
+    if (vy > top) {
+      const tl = toBack(0, top), trr = toBack(W, top);
+      out.push(`<polygon points="${pts([[0, Y(top)], [W, Y(top)], [trr[0], Y(trr[1])], [tl[0], Y(tl[1])]])}" fill="${shade(c, 0.16)}"/>`);
+    }
     // Compartments with perspective interiors
     let clipId = 0;
     rows.forEach(row => row.cells.forEach(cell => {
@@ -106,7 +116,7 @@
         out.push('</g>');
       } else if (cell.front === 'drawer') {
         out.push(`<rect x="${n1(x0)}" y="${n1(Y(y1))}" width="${n1(cw)}" height="${n1(ch)}" fill="${shade(c, -0.4)}"/>`);
-        out.push(`<rect x="${n1(x0 + g)}" y="${n1(Y(y1) + g)}" width="${n1(cw - 2 * g)}" height="${n1(ch - 2 * g)}" fill="${shade(c, 0.04)}"/>`);
+        out.push(`<rect x="${n1(x0 + g)}" y="${n1(Y(y1) + g)}" width="${n1(cw - 2 * g)}" height="${n1(ch - 2 * g)}" fill="${shade(c, 0.04)}"/>` + finish(x0 + g, Y(y1) + g, cw - 2 * g, ch - 2 * g));
         const hw = Math.min(160, cw * 0.3);
         out.push(`<rect x="${n1((x0 + x1) / 2 - hw / 2)}" y="${n1(Y(y1) + Math.min(34, ch * 0.2))}" width="${n1(hw)}" height="6" rx="3" fill="${line}"/>`);
       } else {
@@ -114,7 +124,7 @@
         const leaves = cell.pair ? [[x0 + g, (cw - 3 * g) / 2, 'r'], [x0 + 2 * g + (cw - 3 * g) / 2, (cw - 3 * g) / 2, 'l']] : [[x0 + g, cw - 2 * g, 'r']];
         const hh = Math.min(220, ch * 0.24);
         leaves.forEach(([lx, lw, grip]) => {
-          out.push(`<rect x="${n1(lx)}" y="${n1(Y(y1) + g)}" width="${n1(lw)}" height="${n1(ch - 2 * g)}" fill="${shade(c, 0.03)}"/>`);
+          out.push(`<rect x="${n1(lx)}" y="${n1(Y(y1) + g)}" width="${n1(lw)}" height="${n1(ch - 2 * g)}" fill="${shade(c, 0.03)}"/>` + finish(lx, Y(y1) + g, lw, ch - 2 * g));
           const gx = grip === 'r' ? lx + lw - 26 : lx + 20;
           out.push(`<rect x="${n1(gx)}" y="${n1(Y(y1) + (ch - hh) / 2)}" width="6" height="${n1(hh)}" rx="3" fill="${line}"/>`);
         });
@@ -150,8 +160,8 @@
           : [[[cx, cy - a], [cx - s2, cy - b], [cx + s2, cy - b]], [[cx, cy + a], [cx - s2, cy + b], [cx + s2, cy + b]]];
         out.push(`<g class="handle" data-handle="${k}"><title>${MJERA.t(k === 'w' ? 'Drag to change width' : 'Drag to change height')}</title>` +
           `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r * 2)}" fill="transparent"/>` +
-          `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" fill="#fff" stroke="#15171a" stroke-width="${n1(r * 0.1)}"/>` +
-          tri.map(q => `<polygon points="${pts(q)}" fill="#15171a"/>`).join('') + '</g>');
+          `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" fill="#fff" stroke="#0c0c0d" stroke-width="${n1(r * 0.1)}"/>` +
+          tri.map(q => `<polygon points="${pts(q)}" fill="#0c0c0d"/>`).join('') + '</g>');
       };
       handle('w', W, Y(lift + base + (H - base) / 2));
       handle('h', W / 2, Y(top));
@@ -173,7 +183,7 @@
     // Dimensions
     if (opts.dims) {
       const fs = Math.max(26, Math.max(W, top) * 0.032);
-      const dc = '#666a70';
+      const dc = '#71717a';
       const yy = Y(top) - pad * 0.45;
       out.push(`<g stroke="${dc}" stroke-width="${n1(fs * 0.07)}" fill="none"><line x1="0" y1="${n1(yy)}" x2="${W}" y2="${n1(yy)}"/><line x1="0" y1="${n1(yy - fs * 0.4)}" x2="0" y2="${n1(yy + fs * 0.4)}"/><line x1="${W}" y1="${n1(yy - fs * 0.4)}" x2="${W}" y2="${n1(yy + fs * 0.4)}"/></g>`);
       out.push(`<text x="${W / 2}" y="${n1(yy - fs * 0.45)}" font-size="${n1(fs)}" font-family="Inter,Arial,sans-serif" fill="${dc}" text-anchor="middle">${W / 10} cm</text>`);

@@ -197,7 +197,9 @@
 
   function pickProduct(id) {
     if (id === state.product || !productById(id)) return;
-    set(defaultsFor(id));
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !still) document.startViewTransition(() => { Object.assign(state, defaultsFor(id)); render(); });
+    else set(defaultsFor(id));
   }
 
   function headerHeight() {
@@ -214,22 +216,17 @@
   }
 
   function money(v) { return v ? '€' + v : t('Free'); }
-  const span = (a, b) => `${a}–${b} cm`;
 
   // Text built from config (re-run when the language changes)
   function relabel() {
     $('#products').innerHTML = C.products.map(p => `<button type="button" role="tab" data-product="${p.id}">${t(p.name)}</button>`).join('');
     $('#range-grid').innerHTML = C.products.map(p => {
       const L = p.limits;
-      return `<article class="card">
-        <button type="button" class="card-visual" data-product="${p.id}" aria-label="${t('Design a {name}', { name: t(p.name) })}">${MJERA.preview.unit(showcase(p), null, { mini: true })}</button>
-        <div class="card-body">
-          <h3>${t(p.title)}</h3>
-          <p>${t(p.desc)}</p>
-          <dl><div><dt>${t('Width')}</dt><dd>${span(L.width.min, L.width.max)}</dd></div><div><dt>${t('Height')}</dt><dd>${span(L.height.min, L.height.max)}</dd></div><div><dt>${t('Depth')}</dt><dd>${L.depths.join(' · ')} cm</dd></div></dl>
-          <div class="card-foot"><span class="from">${t('from')} <strong>€${fromPrice(p)}</strong></span>
-          <button type="button" class="btn btn-dark btn-small" data-product="${p.id}">${t('Design it')}</button></div>
-        </div></article>`;
+      return `<button type="button" class="tile" data-product="${p.id}">
+        <span class="tile-media">${MJERA.preview.unit(showcase(p), null, { mini: true })}</span>
+        <span class="tile-text"><strong>${t(p.title)}</strong><span>${t(p.desc)}</span></span>
+        <span class="tile-meta"><span>${L.width.min}–${L.width.max} × ${L.height.min}–${L.height.max} cm</span><span class="from">${t('from')} <b>€${fromPrice(p)}</b></span></span>
+      </button>`;
     }).join('');
     $('#material-cards').innerHTML = C.materials.map((m, i) => `<article class="mat">
       <div class="mat-swatches">${m.colors.map(c => `<i style="--c:${c.hex}" title="${t(c.name)}"></i>`).join('')}</div>
@@ -245,7 +242,10 @@
     $('#delivery').innerHTML = C.pricing.delivery.map(z => `<option value="${z.id}">${t(z.name)} — ${z.price ? '€' + z.price : t('free')}</option>`).join('');
     $('#hero-export-price').textContent = money(C.pricing.exportPackage);
     $('#plan-export-price').textContent = money(C.pricing.exportPackage);
-    $('#hero-visual').innerHTML = MJERA.preview.unit(showcase(productById('sideboard')), null, { mini: true });
+    // Hero: the whole range standing in a row, at true relative scale
+    const lineup = ['wardrobe', 'sideboard', 'wallboard', 'lowboard', 'shelf'].map(id => showcase(productById(id)));
+    const total = lineup.reduce((n, d) => n + d.W + 80, 0);
+    $('#hero-visual').innerHTML = lineup.map(d => `<span style="width:${((d.W + 80) / total * 100).toFixed(2)}%">${MJERA.preview.unit(d, null, { mini: true })}</span>`).join('');
     shownProduct = null;
   }
 
@@ -326,6 +326,7 @@
     $('#mbar-files-price').textContent = money(price.exportPackage);
     $('#pv-total').textContent = price.total;
     $('#pv-sub').textContent = `${t(p.name)} · ${s.width} × ${s.height} × ${s.depth} cm · ${t(s.assembly ? 'delivered & assembled' : 'delivered')}`;
+    ['width', 'height', 'rows', 'density'].forEach(id => { const el = $('#' + id); el.style.setProperty('--p', ((el.value - el.min) / ((el.max - el.min) || 1) * 100) + '%'); });
     $$('.step').forEach(b => {
       const input = $('#' + b.dataset.for);
       b.disabled = input.disabled || (Number(b.dataset.d) < 0 ? Number(input.value) <= Number(input.min) : Number(input.value) >= Number(input.max));
@@ -416,9 +417,20 @@
 
   MJERA.app = { shareUrl, modelFor, defaultsFor, get model() { return model; }, get state() { return state; } };
 
+  // Page polish: header line once scrolled, sections fade in as they arrive
+  function polish() {
+    const header = $('.site-header');
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('.section-head, .section-lede, .tiles, .mats, .fittings, .steps, .plans, .faq details').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     buildControls();
     render();
+    polish();
     document.addEventListener('mjera:lang', () => { relabel(); render(); MJERA.i18n.apply(document.body); });
   });
 })();

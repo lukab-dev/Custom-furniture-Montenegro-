@@ -28,6 +28,10 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 It deploys as-is to GitHub Pages, Netlify, Cloudflare Pages and similar hosts.
 
+## Design
+
+One neutral palette with a single orange accent, Inter Tight for headings and Inter for text. Surfaces are separated by space and tone instead of borders. Furniture is drawn in one-point perspective from eye height, so low pieces show their top, with wood grain on the oak and walnut decors and a soft floor shadow. All tokens (colours, radii, type) are at the top of `css/styles.css`. Motion is limited to fade-ins and a cross-fade when switching product, and is switched off for visitors who ask for reduced motion.
+
 ## Languages
 
 The site has two languages, switched with **EN | NAŠ** in the header:
