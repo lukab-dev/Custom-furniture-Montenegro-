@@ -95,7 +95,8 @@ async function syncOkov() {
     counts: { products: list.length, categories: categories.length, withDetails: list.filter(p => p.details).length },
     warnings, categories, products: list
   }, ['products', 'categories']);
-  const changed = logChanges(F('changes.json'), 'okov', now, diffCatalogue(prev.products, list, 'sku'));
+  // The first import is not a change: only log against an earlier catalogue.
+  const changed = prev.products.length ? logChanges(F('changes.json'), 'okov', now, diffCatalogue(prev.products, list, 'sku')) : 0;
   log(`okov: ${list.length} products in ${categories.length} categories, ${done} detail pages, ${changed} changes, ${warnings.length} warnings`);
   warnings.forEach(w => log('  ! ' + w));
 }
@@ -114,7 +115,7 @@ function syncDekoriva() {
     counts: { items: items.length, priced: items.filter(i => i.price != null).length },
     items
   }, ['items']);
-  const changed = logChanges(F('changes.json'), 'dekoriva', now, diffCatalogue(prev.items, items, 'id', i => [i.code, i.name].filter(Boolean).join(' ')));
+  const changed = prev.items.length ? logChanges(F('changes.json'), 'dekoriva', now, diffCatalogue(prev.items, items, 'id', i => [i.code, i.name].filter(Boolean).join(' '))) : 0;
   log(`dekoriva: ${items.length} items, ${changed} changes`);
 }
 

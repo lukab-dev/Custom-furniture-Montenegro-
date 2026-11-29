@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-11-29T10:23:02.899Z",
+  "currency": "EUR",
+  "sources": {
+    "okov": "2026-11-29T10:11:52.352Z",
+    "dekoriva": "2026-11-29T10:23:02.893Z"
+  },
+  "hardware": {},
+  "boards": {},
+  "unmapped": [
+    "hardware.cam",
+    "hardware.dowel",
+    "hardware.backScrew",
+    "hardware.hinge",
+    "hardware.pushLatch",
+    "hardware.runner",
+    "hardware.frontScrew",
+    "hardware.rail",
+    "hardware.hanger",
+    "hardware.leg",
+    "hardware.bracket",
+    "hardware.wallFix",
+    "boards.mel",
+    "boards.mel.back",
+    "boards.ply",
+    "boards.ply.back",
+    "boards.mdf",
+    "boards.mdf.back"
+  ],
+  "problems": []
+}

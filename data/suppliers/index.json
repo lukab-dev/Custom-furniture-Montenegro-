@@ -1,0 +1,29 @@
+{
+  "suppliers": {
+    "okov": {
+      "name": "Okov d.o.o. Podgorica",
+      "file": "okov.json",
+      "syncedAt": "2026-11-29T10:11:52.352Z",
+      "products": 1782,
+      "categories": 20,
+      "withDetails": 0,
+      "warnings": 0
+    },
+    "dekoriva": {
+      "name": "Dekoriva Co d.o.o.",
+      "file": "dekoriva.json",
+      "syncedAt": "2026-11-29T10:23:02.893Z",
+      "items": 0,
+      "priced": 0
+    }
+  },
+  "prices": {
+    "file": "prices.json",
+    "generatedAt": "2026-11-29T10:23:02.899Z",
+    "unmapped": 18,
+    "problems": 0
+  },
+  "changes": {
+    "file": "changes.json"
+  }
+}
