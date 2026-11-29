@@ -23,7 +23,9 @@
 
   function drillingCsv(model) {
     const rows = [['Part ID', 'Part', 'Face', 'X (mm along length)', 'Y (mm from front / hinge edge)', 'Diameter (mm)', 'Depth (mm)', 'Purpose'].map(x => t(x))];
-    model.cut.parts.forEach(p => p.holes.forEach(h => rows.push([p.id, t(p.name), t(h.face), h.x, h.y, h.d, t(String(h.depth)), t(h.use)])));
+    model.cut.parts.forEach(p => p.holes.forEach(h => rows.push(h.op === 'groove'
+      ? [p.id, t(p.name), t(h.face), h.x0 + ' → ' + h.x1, h.y, t('groove {w}', { w: h.w }), h.depth, t(h.use)]
+      : [p.id, t(p.name), t(h.face), h.x, h.y, h.d, t(String(h.depth)), t(h.use)])));
     return csv(rows);
   }
 
@@ -77,7 +79,13 @@
       '  front-elevation.svg  ' + t('where each part ID goes.'),
       '  assembly-manual.html ' + t('step-by-step manual for this exact design (open in a browser, print or save as PDF).'),
       '  labels.html          ' + t('part stickers: ID, package, FRONT and LEFT/BOTTOM arrows.'),
-      '  project.json         ' + t('re-open this design on the website.'), '',
+      '  project.json         ' + t('re-open this design on the website.'),
+      '  cnc/*.dxf            ' + t('one DXF per part face with machining (R12, mm). File name = part ID + face.'), '',
+      t('CNC FILES'),
+      '  ' + t('Each DXF shows the part looking at that face, with end 0 (LEFT / BOTTOM on the sticker) on the left. On the second face (underside, left face, front) the drawing is turned over, so the reference edge is at the top. The reference edge is labelled in each file.'),
+      '  ' + t('Layers: OUTLINE = finished part. DRILL_D{d}_Z{z} = vertical hole, diameter d, depth z mm (THRU = through, CSK = countersunk). HDRILL_D{d}_Z{z} = horizontal boring into the panel end, drawn as a line from the edge. GROOVE_W{w}_Z{z} = groove to pocket. LABEL = text only.'),
+      '  ' + t('Edge boring needs a machine with horizontal drills or a boring machine. A flat-bed router can do everything else.'),
+      '  ' + t('Holes marked "check spec" in drilling.csv (runner, push-to-open, rail support pilots) follow the hardware spec in the code. Check them against your fittings on the first build.'), '',
       t('CONSTRUCTION'),
       '  ' + t('Board {t} mm, saw kerf {k} mm, sheet trim {tr} mm each side.', { t: b.t, k: b.kerf, tr: b.trim }),
       '  ' + t('Bottom, shelves and top run the full width. Each row has its own end panels and dividers standing between two shelves.'),
@@ -105,7 +113,8 @@
       'assembly-manual.html': MJERA.manual.manualHtml(model),
       'labels.html': MJERA.manual.labelsHtml(model),
       'project.json': JSON.stringify({ app: 'mjera', version: 2, design: model.state }, null, 2),
-      'README.txt': readme(model)
+      'README.txt': readme(model),
+      ...Object.fromEntries(Object.entries(MJERA.dxf.files(model.cut)).map(([n, c]) => ['cnc/' + n, c]))
     };
   }
 

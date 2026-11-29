@@ -43,7 +43,11 @@ window.MJERA = window.MJERA || {};
       specs: {
         // Hinges per door leaf by door height (mm): first row whose `upTo` fits.
         hingesPerDoor: [{ upTo: 900, n: 2 }, { upTo: 1600, n: 3 }, { upTo: 2000, n: 4 }, { upTo: Infinity, n: 5 }],
-        screws: { plate: 2, cup: 2, runnerPerSide: 3, opener: 2, railSupport: 2, leg: 4 }
+        screws: { plate: 2, cup: 2, runnerPerSide: 3, opener: 2, railSupport: 2, leg: 4 },
+        pilot: { d: 2.5, depth: 8 },   // pilot holes for chipboard screws (8 + 8 < 18: safe from both faces)
+        // Wardrobe rail support: 60 mm below the shelf above, centred front to back.
+        // holes: [along the wall's height, across the depth] from that point.
+        railSupport: { below: 60, holes: [[-12, 0], [12, 0]], verify: true }
       }
     },
 
@@ -65,8 +69,11 @@ window.MJERA = window.MJERA || {};
         },
         specs: {
           // Cup boring: Ø35 × 13, cup centre 22.5 mm from the door edge (boring distance 5 mm).
-          hinge: { cupD: 35, cupDepth: 13, cupY: 22.5, plateLine: 37, plateHoles: [[-16, 0], [16, 0]], plateD: 5, plateDepth: 12, pairOffset: 16 },
-          opener: { kind: 'tipon', longOver: 1200 },   // doors taller than this get the long TIP-ON
+          // cupScrews: 45/9.5 pattern for screw-on cups (±22.5 along the edge, 9.5 further in than the cup centre).
+          hinge: { cupD: 35, cupDepth: 13, cupY: 22.5, cupScrews: [[-22.5, 9.5], [22.5, 9.5]], plateLine: 37, plateHoles: [[-16, 0], [16, 0]], plateD: 5, plateDepth: 12, pairOffset: 16 },
+          // TIP-ON on an in-line adapter plate: set back 22 mm + door thickness, `fromTop` below the top of the door.
+          // Single doors: on the wall opposite the hinges. Pairs: under the shelf above, 60 mm each side of the centre.
+          opener: { kind: 'tipon', longOver: 1200, setback: 22, fromTop: 80, holes: [[0, 0], [0, 17]], verify: true },
           runner: {
             mount: 'under',
             lengths: [550, 500, 450, 400, 350, 300, 250],
@@ -76,7 +83,10 @@ window.MJERA = window.MJERA || {};
             bottomRecess: 13,        // drawer bottom sits in a groove, 13 mm up from the side's lower edge
             groove: { depth: 8, extra: 0.5 },
             lift: 15,                // lower edge of box sides above the bay floor
-            sideMaxT: 19
+            sideMaxT: 19,
+            // Cabinet-profile screw holes on the bay walls: `height` above the bay floor, along the depth at
+            // front thickness + `front` + 37, then on the 32 mm grid (front, middle, rear).
+            wallHoles: { height: 21, front: 3, verify: true }
           }
         }
       },
@@ -92,14 +102,15 @@ window.MJERA = window.MJERA || {};
           runner:  { name: 'Full-extension drawer runner {l} mm, push-to-open (pair)', maker: '', article: '', price: 9 }
         },
         specs: {
-          hinge: { cupD: 35, cupDepth: 13, cupY: 22.5, plateLine: 37, plateHoles: [[0, 0], [0, 32]], plateD: 5, plateDepth: 12, pairOffset: 16 },
-          opener: { kind: 'latch' },
+          hinge: { cupD: 35, cupDepth: 13, cupY: 22.5, cupScrews: [[-22.5, 9.5], [22.5, 9.5]], plateLine: 37, plateHoles: [[0, 0], [0, 32]], plateD: 5, plateDepth: 12, pairOffset: 16 },
+          opener: { kind: 'latch', setback: 22, fromTop: 80, holes: [[0, 0]], verify: true },
           runner: {
             mount: 'side',
             lengths: [500, 450, 400, 350, 300, 250],
             rearClear: 10,
             sideGap: 13,             // 12.7 mm per side, rounded up
-            lift: 15
+            lift: 15,
+            wallHoles: { height: 45, front: 2, verify: true }
           }
         }
       }

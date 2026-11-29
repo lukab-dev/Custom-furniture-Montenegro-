@@ -194,7 +194,7 @@
     // Wardrobe rails
     if (cut.rails) {
       page(T('Hanging rails'), `<div class="step"><div class="text">
-        <ol><li>${T('In each bay of the tall row, screw a rail support to both walls: 60 mm below the shelf above, centred front to back.')}</li>
+        <ol><li>${T('In each bay of the tall row, screw a rail support to both walls, into the pre-drilled holes 60 mm below the shelf above.')}</li>
         <li>${T('Cut each rail 5 mm shorter than its bay and drop it into the supports.')}</li></ol></div>
         <div class="drawing">${MJERA.preview.unit(design, cut, {})}</div></div>`, n++);
     }
@@ -206,7 +206,7 @@
         ${cut.hw.runner === 'under'
           ? `<ol><li>${T('Building from cut files? Glue the dowels and join the sides to the box front, slide the bottom into the grooves, then glue the back on top of the bottom and screw the bottom up into it. Check the box is square.')}</li>
         <li>${T('Drill the rear-hook holes in the box back and screw the locking devices under the front of the bottom, using the runner maker\'s template.')}</li>
-        <li>${T('Screw a runner to each bay wall at the height and setback in the runner leaflet. The fronts are inset, so add the front thickness ({t} mm) to the setback.', { t: design.t })}</li>
+        <li>${T('Screw a runner to each bay wall through the pre-drilled pilot holes. Check them against the runner leaflet on your first drawer.')}</li>
         <li>${T('Pull the runners out, set the box on them and push it back until the locking devices click.')}</li>`
           : `<ol><li>${T('Building from cut files? Glue the dowels, join the two sides to the box front and back, and screw the bottom on from below. Check the box is square.')}</li>
         <li>${T('Pull each runner apart. Screw the cabinet half to the bay wall, 20 mm back from the front edge, and the drawer half to the box side. Follow the runner leaflet for the height.')}</li>`}
@@ -220,7 +220,7 @@
       page(T('Doors'), `<div class="step"><div class="text">${partsList(cut, doors.map(p => p.id))}
         <ol><li>${T('Hook each hinge onto its mounting plate at the front, then press the back until it clicks.')}</li>
         <li>${T(cut.hw.opener === 'tipon'
-          ? 'Screw the TIP-ON adapter plate to the wall opposite the hinges, set back 22 mm plus the door thickness, near the top of the door. For a pair of doors, fix it under the shelf above, close to where the doors meet. Click the TIP-ON unit in and stick the catch plate to the door.'
+          ? 'Screw the TIP-ON adapter plate into the pilot holes on the wall opposite the hinges (for a pair of doors: under the shelf above, close to where the doors meet). Click the TIP-ON unit in and stick the catch plate to the door.'
           : 'Fit the push latch on the side opposite the hinges, so a push opens the door.')}</li>
         <li>${T('Door crooked? Adjust the hinge screws with a PH2: front screw = depth, middle = height, rear = side to side.')}</li></ol></div>
         <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true })}</div></div>`, n++);

@@ -23,7 +23,10 @@
  *
  * Part: { id, name, kind, L (along grain / long axis), Wd, T, group: 'carcass'|'back', edges, holes, pkg }
  * Hole: { face, x (mm along L from end 0 = LEFT/BOTTOM end), y (mm across, from the FRONT edge;
- *         back panels, drawer fronts and drawer box parts: from the bottom edge), d, depth, use }
+ *         doors: from the hinge edge; back panels, drawer fronts and drawer box parts: from the bottom edge), d, depth, use }
+ *         Faces: 'top' / 'underside', 'right face' / 'left face', 'inside' / 'front', 'rear', 'inner',
+ *         or 'edge end 0 …' / 'edge end 1 …' for holes drilled into the panel end (horizontal boring).
+ * Groove: { op: 'groove', face, x0, x1 (along L), y (lower edge), w (width), depth, use }
  */
 (function () {
   const C = MJERA.config;
@@ -34,12 +37,18 @@
   const PKG = { horizontal: 1, end: 2, divider: 2, back: 3, brace: 3, door: 4, drawerFront: 4, drawerSide: 4, drawerEnd: 4, drawerBottom: 4, plinth: 5 };
   const PKG_NAMES = { 1: 'Shelves', 2: 'Ends & dividers', 3: 'Back', 4: 'Doors & drawers', 5: 'Base', 6: 'Hardware' };
 
-  function endJoint(depth) {
-    const cams = depth <= 330 ? [Math.round(depth / 2)] : [Math.round(depth / 3), Math.round(depth * 2 / 3)];
-    return { dowels: [40, depth - 40], cams };
+  // Joint positions across the depth (y from the front edge). A shelf with rows above and below is
+  // drilled from both faces, so the joint at the TOP of a row is shifted by JOINT_SHIFT: holes from
+  // the top face and the underside never meet inside the board.
+  const JOINT_SHIFT = 16;
+  function endJoint(depth, top) {
+    const s = top ? JOINT_SHIFT : 0;
+    const cams = depth <= 330 ? [Math.round(depth / 2) + s] : [Math.round(depth / 3) + s, Math.round(depth * 2 / 3) + s];
+    return { dowels: [40 + s, depth - 40 - s], cams };
   }
-  function dividerDowels(depth) {
-    return depth > 330 ? [40, Math.round(depth / 2), depth - 40] : [40, depth - 40];
+  function dividerDowels(depth, top) {
+    const s = top ? JOINT_SHIFT : 0;
+    return depth > 330 ? [40 + s, Math.round(depth / 2) + s, depth - 40 - s] : [40 + s, depth - 40 - s];
   }
 
   function build(design) {
@@ -52,18 +61,21 @@
     const add = part => { part.pkg = PKG[part.kind]; parts.push(part); return part; };
     const hcY = i => levels[i] + t / 2;    // centre line of horizontal i (body coords)
     const along = (a, b, max) => { const n = Math.max(2, Math.ceil((b - a) / max) + 1); return Array.from({ length: n }, (_, q) => a + (b - a) * q / (n - 1)); };
-    const ej = endJoint(Dc);
-    const dd = dividerDowels(Dc);
+    // Bottom end of a vertical ↔ top face of the horizontal below; top end ↔ underside of the one above.
+    const ejB = endJoint(Dc, false), ejT = endJoint(Dc, true);
+    const ddB = dividerDowels(Dc, false), ddT = dividerDowels(Dc, true);
     let cams = 0, dowels = 0;
 
     // Verticals of a row, left to right: [x, kind]
     const rowVerticals = row => [[0, 'end']].concat(row.dividers.map(x => [x, 'divider']), [[W - t, 'end']]);
 
     // Horizontals (full width). Index i: 0 = bottom … R = top.
+    const horizAt = [];
     for (let i = 0; i <= R; i++) {
       const holes = [];
       const drill = (verts, face) => verts.forEach(([vx, kind]) => {
         const x = r1(vx + t / 2);
+        const ej = face === 'top' ? ejB : ejT, dd = face === 'top' ? ddB : ddT;
         if (kind === 'end') {
           ej.dowels.forEach(y => holes.push({ face, x, y, d: 8, depth: 12, use: 'dowel (end panel)' }));
           ej.cams.forEach(y => holes.push({ face, x, y, d: 5, depth: 11, use: 'Minifix bolt' }));
@@ -74,7 +86,7 @@
       if (i < R) drill(rowVerticals(rows[i]), 'top');
       if (i > 0) drill(rowVerticals(rows[i - 1]), 'underside');
       const name = i === 0 ? 'Bottom' : i === R ? 'Top' : 'Shelf';
-      add({ id: nextId('H'), name, kind: 'horizontal', L: W, Wd: Dc, T: t, group: 'carcass',
+      horizAt[i] = add({ id: nextId('H'), name, kind: 'horizontal', L: W, Wd: Dc, T: t, group: 'carcass',
         edges: banded ? ['L1 (front)', 'W1 (left)', 'W2 (right)'] : [], holes, level: i });
     }
 
@@ -83,20 +95,20 @@
     rows.forEach(row => rowVerticals(row).forEach(([vx, kind]) => {
       const h = row.h;
       const holes = [];
-      const ends = [[0, 'end 0 (bottom)'], [r1(h), 'end 1 (top)']];
+      const ends = [[0, 'end 0 (bottom)', ejB, ddB], [r1(h), 'end 1 (top)', ejT, ddT]];
       if (kind === 'end') {
         const inner = vx === 0 ? 'right face (inside)' : 'left face (inside)';
-        ends.forEach(([xe, face]) => {
+        ends.forEach(([xe, face, ej]) => {
           ej.dowels.forEach(y => holes.push({ face: 'edge ' + face, x: xe, y, d: 8, depth: 25, use: 'dowel' }));
           ej.cams.forEach(y => {
             holes.push({ face: 'edge ' + face, x: xe, y, d: 8, depth: CAM_X, use: 'Minifix bolt passage' });
             holes.push({ face: inner, x: xe ? r1(h - CAM_X) : CAM_X, y, d: 15, depth: 13.5, use: 'Minifix cam' });
           });
         });
-        cams += 2 * ej.cams.length; dowels += 2 * ej.dowels.length;
+        cams += ejB.cams.length + ejT.cams.length; dowels += ejB.dowels.length + ejT.dowels.length;
       } else {
-        ends.forEach(([xe, face]) => dd.forEach(y => holes.push({ face: 'edge ' + face, x: xe, y, d: 8, depth: 25, use: 'dowel' })));
-        dowels += 2 * dd.length;
+        ends.forEach(([xe, face, , dd]) => dd.forEach(y => holes.push({ face: 'edge ' + face, x: xe, y, d: 8, depth: 25, use: 'dowel' })));
+        dowels += ddB.length + ddT.length;
       }
       const p = add({ id: nextId('V'), name: kind === 'end' ? (vx === 0 ? 'End left' : 'End right') : 'Divider', kind,
         L: r1(h), Wd: Dc, T: t, group: 'carcass',
@@ -107,7 +119,30 @@
 
     // Doors: one leaf hinged left, or a pair in wide bays
     const HW = MJERA.hardware;
-    const hs = HW.spec('hinge'), os = HW.spec('opener'), rs = HW.spec('runner'), sc = HW.spec('screws');
+    const hs = HW.spec('hinge'), os = HW.spec('opener'), rs = HW.spec('runner'), sc = HW.spec('screws'), pilot = HW.spec('pilot');
+    const chk = sp => sp && sp.verify ? ', check spec' : '';
+    // Pilot holes for a fitting: pts = [[along L, across W]] offsets from (x, y)
+    const pilots = (part, face, x, y, pts, use) => pts.forEach(([dx, dy]) =>
+      part.holes.push({ face, x: r1(x + dx), y: r1(y + dy), d: pilot.d, depth: pilot.depth, use }));
+    // Same, but slide the fitting along the part (16 mm steps) until no pilot meets an existing hole,
+    // on the same face or drilled from the other face.
+    const meets = (part, h) => part.holes.some(e => typeof e.x === 'number' && typeof e.d === 'number' && !String(e.face).startsWith('edge') &&
+      Math.hypot(e.x - h.x, e.y - h.y) < (e.d + h.d) / 2 + 1 &&
+      (e.face === h.face || typeof e.depth !== 'number' || e.depth + h.depth > part.T - 2));
+    const placePilots = (part, face, x, y, pts, use) => {
+      for (const s of [0, -16, 16, -32, 32, -48, 48, -64, 64]) {
+        const hs2 = pts.map(([dx, dy]) => ({ face, x: r1(x + s + dx), y: r1(y + dy), d: pilot.d, depth: pilot.depth, use }));
+        if (hs2.every(h => h.x - h.d / 2 > 0 && h.x + h.d / 2 < part.L && !meets(part, h))) { part.holes.push(...hs2); return; }
+      }
+      pilots(part, face, x, y, pts, use + ' — clashes, place by hand');
+    };
+    const openerJobs = [];   // drilled last, once every other hole is known
+    // The two walls of a bay
+    const bayWalls = (row, c) => ({
+      left: verticalAt[row.r + ':' + (c.j === 0 ? 0 : row.dividers[c.j - 1])],
+      right: verticalAt[row.r + ':' + (c.j === row.cells.length - 1 ? W - t : row.dividers[c.j])]
+    });
+    const wallFace = (wall, side) => (side === 'left' ? 'right face' : 'left face') + (wall.kind === 'end' ? ' (inside)' : '');
     let hinges = 0, openers = 0, openersLong = 0, screws4 = 0;
     const g = C.build.doorGap;
     const hingeXs = L => {
@@ -119,20 +154,28 @@
       if (c.front !== 'door') return;
       const L = r1(c.h - 2 * g);
       const Wd = c.pair ? r1((c.w - 3 * g) / 2) : r1(c.w - 2 * g);
-      const walls = {
-        left: verticalAt[row.r + ':' + (c.j === 0 ? 0 : row.dividers[c.j - 1])],
-        right: verticalAt[row.r + ':' + (c.j === row.cells.length - 1 ? W - t : row.dividers[c.j])]
-      };
+      const walls = bayWalls(row, c);
       (c.pair ? ['left', 'right'] : ['left']).forEach(side => {
         const xs = hingeXs(L).map(x => side === 'right' ? x + hs.pairOffset : x);
         hinges += xs.length;
         if (os.longOver && L > os.longOver && HW.item('openerLong')) openersLong++; else openers++;
-        add({ id: nextId('D'), name: c.pair ? (side === 'left' ? 'Door left' : 'Door right') : 'Door', kind: 'door', L, Wd, T: t, group: 'carcass',
+        const door = add({ id: nextId('D'), name: c.pair ? (side === 'left' ? 'Door left' : 'Door right') : 'Door', kind: 'door', L, Wd, T: t, group: 'carcass',
           edges: banded ? ['L1', 'L2', 'W1', 'W2'] : [],
           holes: xs.map(x => ({ face: 'inside', x, y: hs.cupY, d: hs.cupD, depth: hs.cupDepth, use: 'hinge cup (y from hinge edge)' })), cell: c.key, row: row.r, side });
+        if (hs.cupScrews) xs.forEach(x => pilots(door, 'inside', x, hs.cupY, hs.cupScrews, 'hinge cup screw (pilot)'));
         const wall = walls[side];
-        const face = (side === 'left' ? 'right face' : 'left face') + (wall.kind === 'end' ? ' (inside)' : '');
+        const face = wallFace(wall, side);
         xs.forEach(xh => hs.plateHoles.forEach(([dx, dy]) => wall.holes.push({ face, x: r1(g + xh + dx), y: hs.plateLine + t + dy, d: hs.plateD, depth: hs.plateDepth, use: 'hinge plate' })));
+        // Push-to-open: single door on the wall opposite the hinges; pairs under the shelf above, near the meeting edges.
+        if (os.holes) {
+          const use = (os.kind === 'tipon' ? 'push-to-open adapter (pilot' : 'push latch (pilot') + chk(os) + ')';
+          if (c.pair) {
+            const cx = (c.x0 + c.x1) / 2 + (side === 'left' ? -60 : 60);
+            openerJobs.push([horizAt[row.r + 1], 'underside', cx, os.setback + t, os.holes, use]);
+          } else {
+            openerJobs.push([walls.right, wallFace(walls.right, 'right'), g + L - os.fromTop, os.setback + t, os.holes, use]);
+          }
+        }
       });
     }));
 
@@ -151,6 +194,15 @@
       const boxBase = rs.lift + (under ? 0 : backT);   // lower edge of the box front above the bay floor
       const meta = { cell: c.key, row: row.r };
 
+      // Runner screw holes on both bay walls: front, middle and rear on the 32 mm grid
+      if (rs.wallHoles) {
+        const nl = design.runner, wh = rs.wallHoles;
+        const grid = [0, 32 * Math.round((nl - 74) / 64), 32 * Math.floor((nl - 74) / 32)].filter((v, i, a) => a.indexOf(v) === i);
+        const walls = bayWalls(row, c);
+        const use = 'runner screw (pilot' + chk(wh) + ')';
+        ['left', 'right'].forEach(side => pilots(walls[side], wallFace(walls[side], side), wh.height, t + wh.front + 37, grid.map(v => [0, v]), use));
+      }
+
       // Undermount: bottom sits in a groove, the back stands on the bottom.
       const gr = under ? { y: rs.bottomRecess, w: r1(backT + rs.groove.extra), depth: rs.groove.depth } : null;
       const backY0 = under ? r1(gr.y + backT) : 0;            // lower edge of the box back, from the side's lower edge
@@ -158,7 +210,7 @@
       const ysFront = under ? [Math.max(Math.round(boxH * 0.25), gr.y + gr.w + 12), Math.round(boxH * 0.75)] : [Math.round(boxH * 0.25), Math.round(boxH * 0.75)];
       const ysBack = under ? [Math.round(backH * 0.25), Math.round(backH * 0.75)] : ysFront;
       const sx = [r1(inL * 0.15), r1(inL * 0.85)];
-      const groove = len => ({ face: 'inside', x: '0 → ' + len, y: gr.y, d: 'groove ' + gr.w, depth: gr.depth, use: 'groove for drawer bottom (y = lower edge)' });
+      const groove = len => ({ op: 'groove', face: 'inside', x0: 0, x1: len, y: gr.y, w: gr.w, depth: gr.depth, use: 'groove for drawer bottom (y = lower edge)' });
 
       add({ id: nextId('F'), name: 'Drawer front', kind: 'drawerFront', L: fL, Wd: fW, T: t, group: 'carcass',
         edges: banded ? ['L1', 'L2', 'W1', 'W2'] : [],
@@ -194,8 +246,15 @@
       screws4 += sc.runnerPerSide * 2 * (under ? 1 : 2) + (under && HW.item('lock') ? 4 : 0);
     }));
 
-    // Wardrobe rails
+    // Wardrobe rails: a support on both walls of every bay in the hanging row
     const rails = rows.filter(r => r.hang).reduce((n, r) => n + r.cells.length, 0);
+    const rsup = HW.spec('railSupport');
+    rows.filter(r => r.hang).forEach(row => row.cells.forEach(c => {
+      const walls = bayWalls(row, c);
+      ['left', 'right'].forEach(side => pilots(walls[side], wallFace(walls[side], side), row.h - rsup.below, Dc / 2, rsup.holes, 'rail support (pilot' + chk(rsup) + ')'));
+    }));
+
+    openerJobs.forEach(j => placePilots(...j));
 
     // Back: full overlay (split on shelf lines), or an end brace on each side of every row
     const backPanel = (name, kind, x0, x1, y0, y1, first, last) => {

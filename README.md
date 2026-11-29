@@ -17,7 +17,7 @@ Materials, in price order (not shown as such on the site): **Dekor** (melamine b
 ## How it works
 
 1. **Design** — pick a product and set width, height, depth, rows and density. Tap a compartment to cycle its front: open → door → drawer. Choose material, colour and base.
-2. **Cut files (flat price)** — download a ZIP with the cut list, drilling map, nested sheet layouts, hardware list, assembly manual and part labels.
+2. **Cut files (flat price)** — download a ZIP with the cut list, drilling map, CNC files (one DXF per part face), nested sheet layouts, hardware list, assembly manual and part labels.
 3. **Made for you** — order through us: we buy the boards, CNC cut and drill them, check every part, then deliver and (optionally) assemble. The price updates live.
 
 It's a static site with no build step. Open `index.html` through any static server:
@@ -53,7 +53,8 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/nesting.js` | Packs panels onto stock sheets (guillotine shelf packing, kerf + trim aware, respects grain). |
 | `js/pricing.js` | Price estimate: sheets, finish, cutting, drilling, hardware, QC, margin and VAT. |
 | `js/preview.js` | SVG renderers: perspective front view and sheet layouts. |
-| `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
+| `js/export.js` | Builds the cut-file package (CSV/SVG/JSON/DXF in a ZIP). |
+| `js/dxf.js` | CNC export: one DXF (R12, mm) per part face, with layers named by machining (`DRILL_D8_Z12`, `HDRILL_D8_Z25`, `GROOVE_W8.5_Z8`, …). |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
 
 ## Construction model
@@ -69,6 +70,7 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - **Wardrobes:** low 22 cm rows at the bottom, one tall hanging row (up to 150 cm, less in plywood so its back piece fits the sheet) with a rail in every bay, and a top row that takes the rest.
 - **Base and wall fixing:** plinth (glued frame with angle brackets), steel legs, or none. Standing units taller than 60 cm get wall L-brackets on top of the top shelf (2, or 3 over 160 cm). Wall boards hang on concealed cabinet hangers and a wall rail.
 - **Packages:** #1 shelves, #2 ends & dividers, #3 back, #4 doors & drawers, #5 base, #6 hardware.
+- **Drilling:** every hole and groove is in `drilling.csv` and in `cnc/*.dxf`. That covers dowels, Minifix, hinge cups with screw pilots, hinge plates, back screws, drawer-front screws, drawer grooves, and pilots for runners, push-to-open adapters and rail supports. On shelves with rows above and below, the joints at the top of a row are shifted 16 mm from those at the bottom, so holes from the two faces never meet. Pilots are Ø2.5 × 8 mm, so they are safe from both faces of an 18 mm board, and push-to-open pilots slide along the part to avoid other holes. Not pre-drilled: TANDEM rear hooks and locking devices (use Blum's template), and legs, plinth brackets, wall brackets and hangers (fitted by hand).
 - **Labels:** each part gets a sticker with its ID, package, ▼ FRONT edge and ◀ LEFT/BOTTOM end (`labels.html`).
 - **Manual:** each design generates its own step-by-step manual (`assembly-manual.html`). It covers the bottom, then for every row the ends and dividers, the next shelf and the cams, followed by the back, the base, standing it up and wall fixing, then the doors. Drawings show the shelf as you see it while building: face-down, bottom towards the wall.
 
@@ -80,7 +82,8 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - [ ] Connect payment for the file package: set `checkoutUrl` to a Stripe Payment Link (or similar). Until then the export runs in demo mode and is free.
 - [ ] To make the export truly paid, move file generation server-side, or deliver the ZIP from the payment success page. Client-side code can always be bypassed.
 - [ ] Replace the mailto/WhatsApp order hand-off with a form backend (e.g. Formspree, a Cloudflare Worker, or a small API) that stores orders.
-- [ ] Have your workshop verify a cut list and drilling map on a test build, including the Minifix distance (34 mm) and the hinge plate set-back for your hinge brand.
+- [ ] Have your workshop verify a cut list and drilling map on a test build, including the Minifix distance (34 mm) and the hinge plate set-back for your hinge brand. Check the pilot positions marked "check spec" in `drilling.csv` against real fittings: runner holes (`wallHoles` in `js/hardware.js`), TIP-ON adapter (`opener.holes`) and rail supports (`railSupport`).
+- [ ] Ask the CNC shop which format and layer names their machine imports. The DXF layers can be renamed in `js/dxf.js`. Edge boring (`HDRILL_*`) needs horizontal drills or a separate boring machine.
 - [ ] **Confirm every Blum article marked `verify: true` in `js/hardware.js`** (shown as "(check)" in `hardware.csv`) with your Blum dealer, and fill in the missing TANDEM locking-device number. In particular: the free-swinging inset hinge (70T3750), the plate (175H3100), the TANDEM 560F lengths and article suffix, and whether locking devices come with the runner.
 - [ ] **Drawers are untested in a real build.** Check the TANDEM rules for 18 mm sides (inside width = bay − 49, box length = NL − 10, 13 mm bottom recess) against the 560F planning sheet. The rear-hook holes and runner screw holes are not pre-drilled; the manual says to use Blum's template. Wide drawers may need a TIP-ON synchronisation rod.
 - [ ] Put real Blum prices into `js/hardware.js` (all current prices are placeholders).
@@ -94,4 +97,4 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 
 ## Ideas for later
 
-Highboards, chests of drawers, nightstands and shoe cabinets as presets, several drawers in one tall bay, free per-row heights, units wider than one sheet (modules), a visible plywood edge on Dekor, a real 3D view (three.js), DXF export for CNC, and an admin view of orders.
+Highboards, chests of drawers, nightstands and shoe cabinets as presets, several drawers in one tall bay, free per-row heights, units wider than one sheet (modules), a visible plywood edge on Dekor, a real 3D view (three.js), machine-native CNC formats (Homag MPR, Biesse CIX, SCM XXL), a cable cut-out in TV-unit backs, and an admin view of orders.
