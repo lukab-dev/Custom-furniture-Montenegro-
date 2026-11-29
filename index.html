@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mjera — shelving made to measure in Montenegro</title>
-  <meta name="description" content="Design your own shelving online. Download the cut files and build it yourself, or let us cut, drill, check, deliver and assemble it anywhere in Montenegro.">
-  <meta name="theme-color" content="#f6f3ee">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f1e1b'/%3E%3Cpath d='M8 9h16M8 16h16M8 23h16M8 9v14M24 9v14M16 9v7M13 16v7' stroke='%23e6cfa6' stroke-width='2.4'/%3E%3C/svg%3E">
+  <title>Mjera — furniture made to measure in Montenegro</title>
+  <meta name="description" content="Lowboards, sideboards, shelves, wall boards and wardrobes made to your size. See the price as you design. We cut, drill and deliver anywhere in Montenegro, or you download the cut files and build it yourself.">
+  <meta name="theme-color" content="#15171a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e4572e'/%3E%3Cpath d='M7 22V10l9 8 9-8v12' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="site-header">
     <a class="logo" href="#top" aria-label="Mjera home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h16M8 16h16M8 23h16M8 9v14M24 9v14M16 9v7M13 16v7"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22V10l9 8 9-8v12"/></svg>
       <span>mjera</span>
     </a>
     <nav class="nav">
-      <a href="#configure">Design</a>
+      <a href="#range">Furniture</a>
+      <a href="#materials">Materials</a>
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
@@ -28,29 +29,44 @@
       <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
       <button type="button" data-lang="nas" aria-pressed="false" title="Naš jezik">NAŠ</button>
     </div>
-    <a class="btn btn-small btn-dark" href="#configure">Start designing</a>
+    <a class="btn btn-small btn-accent" href="#configure">Start designing</a>
   </header>
 
   <main id="top">
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Po mjeri · made to measure · Montenegro</p>
-        <h1>Shelving you design.<br><em>Cut, drilled and built</em> by us.</h1>
-        <p class="lede">Pick a style, drag it to fit your wall, and see the price change as you go. Download the cut files and build it yourself, or let our workshop cut, drill, check, deliver and assemble it anywhere from Herceg Novi to Žabljak.</p>
-        <div class="hero-ctas">
-          <a class="btn btn-dark" href="#configure">Design your shelf</a>
-          <a class="btn btn-ghost" href="#how">See how it works</a>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Made to measure · Montenegro</p>
+          <h1>Furniture cut to your centimetre. <em>Priced like flat-pack.</em></h1>
+          <p class="lede">Lowboards, sideboards, shelves, wall boards and wardrobes. Set the size, choose doors and drawers, and watch the price as you go. We cut, drill and deliver anywhere in Montenegro, or you download the cut files and build it yourself.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-accent" href="#configure">Start designing</a>
+            <a class="btn btn-ghost" href="#range">See the range</a>
+          </div>
+          <ul class="hero-facts">
+            <li><strong>1 cm</strong><span>size steps, any width</span></li>
+            <li><strong>2–3 weeks</strong><span>from order to your door</span></li>
+            <li><strong id="hero-export-price">Free</strong><span>DIY cut files</span></li>
+          </ul>
         </div>
-        <ul class="hero-facts">
-          <li><strong>CNC</strong><span>cut &amp; drilled panels</span></li>
-          <li><strong>2–3 weeks</strong><span>from order to your door</span></li>
-          <li><strong id="hero-export-price">Free</strong><span>DIY cut files</span></li>
-        </ul>
+        <div class="hero-visual" id="hero-visual" aria-hidden="true"></div>
       </div>
-      <div class="hero-visual" id="hero-visual" aria-hidden="true"></div>
     </section>
 
-    <section id="configure" class="configurator" aria-label="Shelf designer">
+    <section id="range" class="section">
+      <p class="eyebrow">The range</p>
+      <h2 class="section-title">Five pieces. Any size.</h2>
+      <div class="cards" id="range-grid"></div>
+    </section>
+
+    <section id="configure" class="configurator" aria-label="Furniture designer">
+      <div class="config-head">
+        <div>
+          <p class="eyebrow">Designer</p>
+          <h2 class="section-title">Make it yours</h2>
+        </div>
+        <div class="product-bar" id="products" role="tablist" aria-label="Furniture type"></div>
+      </div>
       <div class="stage">
         <div class="stage-top">
           <div class="tabs" role="tablist">
@@ -83,7 +99,7 @@
               </button>
             </div>
           </div>
-          <p class="hint"><span class="dot"></span>Tap a compartment to add or remove a door. Drag the round handles to resize.</p>
+          <p class="hint"><span class="dot"></span>Tap a compartment to change its front. Drag the round handles to resize.</p>
         </div>
         <div class="view" id="view-cutlist"></div>
         <div class="view" id="view-sheets"></div>
@@ -94,25 +110,25 @@
           <button type="button" data-p="width">Width</button>
           <button type="button" data-p="height">Height</button>
           <button type="button" data-p="depth">Depth</button>
-          <button type="button" data-p="style">Style</button>
+          <button type="button" data-p="style">Pattern</button>
           <button type="button" data-p="density">Density</button>
           <button type="button" data-p="rows">Rows</button>
           <button type="button" data-p="material">Material</button>
           <button type="button" data-p="colour">Colour</button>
-          <button type="button" data-p="extras">Extras</button>
+          <button type="button" data-p="extras">Fronts</button>
           <button type="button" data-p="delivery">Delivery</button>
         </div>
       </div>
 
       <aside class="panel">
-        <div class="group" data-p="style">
-          <h2 class="group-title">Style</h2>
+        <div class="group" data-p="style" id="group-style">
+          <h3 class="group-title">Pattern</h3>
           <div class="styles" id="styles"></div>
           <button class="btn btn-ghost btn-small shuffle" id="shuffle" type="button" hidden>↻ Shuffle pattern</button>
         </div>
 
         <div class="group">
-          <h2 class="group-title">Size</h2>
+          <h3 class="group-title">Size</h3>
           <div class="field" data-p="width">
             <label for="width">Width</label>
             <div class="range-row">
@@ -156,7 +172,7 @@
         </div>
 
         <div class="group">
-          <h2 class="group-title">Material</h2>
+          <h3 class="group-title">Material</h3>
           <div data-p="material">
             <div class="seg seg-wide" id="material"></div>
             <p class="note" id="material-desc"></p>
@@ -168,24 +184,20 @@
         </div>
 
         <div class="group" data-p="extras">
-          <h2 class="group-title">Details</h2>
-          <label class="switch"><input type="checkbox" id="back"><span>Back panels</span></label>
-          <div class="field">
+          <h3 class="group-title">Details</h3>
+          <label class="switch" id="back-row"><input type="checkbox" id="back"><span>Back panels</span></label>
+          <div class="field" id="base-field">
             <span class="label">Base</span>
-            <div class="seg" id="base">
-              <button type="button" data-v="none">None</button>
-              <button type="button" data-v="plinth">Plinth</button>
-              <button type="button" data-v="legs">Legs</button>
-            </div>
+            <div class="seg" id="base"></div>
           </div>
-          <p class="note mobile-only">Tap a compartment on the shelf to add or remove a door.</p>
-          <button class="link" id="clear-doors" type="button">Remove all doors</button>
+          <p class="note" id="fronts-note"></p>
+          <button class="link" id="clear-doors" type="button">Remove all doors and drawers</button>
         </div>
 
         <div class="group price-card" data-p="delivery">
           <div class="option">
             <div>
-              <h3>Build it yourself</h3>
+              <h4>Build it yourself</h4>
               <p class="note">Cut list, drilling map, sheet layouts &amp; hardware list. Take them to any panel shop.</p>
             </div>
             <div class="option-price" id="price-export"></div>
@@ -196,7 +208,7 @@
 
           <div class="option">
             <div>
-              <h3>Made for you</h3>
+              <h4>Made for you</h4>
               <p class="note">We order the boards, CNC cut &amp; drill, check every part and pack it labelled.</p>
             </div>
             <div class="option-price">€<span id="price-made"></span></div>
@@ -214,26 +226,39 @@
             <span>Total incl. VAT</span>
             <strong>€<span id="price-total"></span></strong>
           </div>
-          <button class="btn btn-dark btn-block" id="btn-order" type="button">Order this shelf</button>
+          <button class="btn btn-dark btn-block" id="btn-order" type="button">Order this design</button>
           <button class="link" id="btn-share" type="button">Copy link to this design</button>
         </div>
       </aside>
     </section>
 
+    <section id="materials" class="section">
+      <p class="eyebrow">Materials</p>
+      <h2 class="section-title">Board, not solid wood. That keeps the price down.</h2>
+      <p class="section-lede">Solid wood is what makes made-to-measure furniture expensive. We build from three board materials and standard fittings that any good workshop stocks.</p>
+      <div class="mats" id="material-cards"></div>
+      <ul class="fittings">
+        <li><strong>Soft-close hinges</strong><span>Clip-on, adjustable in three directions.</span></li>
+        <li><strong>Full-extension drawers</strong><span>Ball-bearing runners that open all the way.</span></li>
+        <li><strong>Push to open</strong><span>No handles to choose or line up.</span></li>
+        <li><strong>Hidden joints</strong><span>Dowels and cam locks. No screw heads outside.</span></li>
+      </ul>
+    </section>
+
     <section id="how" class="section">
       <p class="eyebrow">How it works</p>
-      <h2 class="section-title">From slider to wall in four steps</h2>
+      <h2 class="section-title">From slider to your room in four steps</h2>
       <ol class="steps">
-        <li><span class="step-n">01</span><h3>Design</h3><p>Choose a style and adjust width, height, depth, rows and density. Add doors where you want them. The price updates live.</p></li>
+        <li><span class="step-n">01</span><h3>Design</h3><p>Pick a piece and set its width, height and depth. Tap a compartment to give it a door or a drawer. The price updates live.</p></li>
         <li><span class="step-n">02</span><h3>Cut &amp; drill</h3><p>Your design becomes a precise cut list and drilling map. We order the boards and machine every panel on CNC.</p></li>
-        <li><span class="step-n">03</span><h3>Check &amp; pre-fit</h3><p>Each part is measured and labelled with its ID, package and an arrow to its front edge. Dowels, cam bolts and hinges are fitted, and you get a manual made for your shelf.</p></li>
+        <li><span class="step-n">03</span><h3>Check &amp; pre-fit</h3><p>Each part is measured and labelled. Dowels, cam bolts and hinges are fitted, drawer boxes are glued, and you get a manual made for your piece.</p></li>
         <li><span class="step-n">04</span><h3>Deliver &amp; assemble</h3><p>We bring it to your door anywhere in Montenegro, and can assemble it and fix it to the wall.</p></li>
       </ol>
     </section>
 
     <section id="pricing" class="section">
       <p class="eyebrow">Pricing</p>
-      <h2 class="section-title">Two ways to get your shelf</h2>
+      <h2 class="section-title">Two ways to get it</h2>
       <div class="plans">
         <article class="plan">
           <h3>Cut files</h3>
@@ -242,7 +267,7 @@
             <li>Cut list (CSV) with grain direction &amp; edging</li>
             <li>Drilling map for every hole</li>
             <li>Optimised sheet layouts</li>
-            <li>Assembly drawing with part IDs</li>
+            <li>Assembly manual and part labels</li>
             <li>Hardware shopping list</li>
           </ul>
           <a class="btn btn-ghost btn-block" href="#configure">Design &amp; download</a>
@@ -257,7 +282,7 @@
             <li>Delivery from €0 (pickup) to €70 (north)</li>
             <li>Optional assembly &amp; wall fixing</li>
           </ul>
-          <a class="btn btn-dark btn-block" href="#configure">Get your price</a>
+          <a class="btn btn-accent btn-block" href="#configure">Get your price</a>
         </article>
       </div>
     </section>
@@ -265,17 +290,18 @@
     <section id="faq" class="section faq">
       <p class="eyebrow">Questions</p>
       <h2 class="section-title">Good to know</h2>
-      <details><summary>Can I take the cut files to my own carpenter?</summary><p>Yes, that's what they're for. The CSV opens in Excel and imports into most panel-saw optimisers. The drilling map gives every hole relative to the part's front edge.</p></details>
+      <details><summary>Why is there no solid wood?</summary><p>Because it would double the price. Melamine board, birch plywood and lacquered MDF are stable, easy to keep clean and far cheaper to machine. That is how we keep made-to-measure affordable.</p></details>
       <details><summary>How accurate is the online price?</summary><p>It's calculated from the actual sheets, cut length, holes and hardware your design needs. We confirm the final price before you pay. It only changes if something in the design has to change.</p></details>
       <details><summary>How long does it take?</summary><p>Usually 2–3 weeks: about a week for boards and machining, a few days for checking and packing, then delivery on a date that suits you.</p></details>
-      <details><summary>How hard is it to assemble?</summary><p>About an hour for two people with a screwdriver and a rubber mallet. Every shelf comes with its own step-by-step manual, and every part is labelled. You build it face-down next to the wall, one row at a time: push the panels onto their pre-fitted dowels, turn the cam locks, screw on the pre-drilled back, then stand it up and fix it to the wall. No screw heads show on the outside.</p></details>
-      <details><summary>Is it safe for tall shelves?</summary><p>Every order includes an anti-tip wall bracket kit. If we assemble, we fix it to the wall for you.</p></details>
+      <details><summary>How hard is it to assemble?</summary><p>One to three hours for two people, depending on the piece, with a screwdriver and a rubber mallet. Every order comes with its own step-by-step manual, and every part is labelled. You build it face-down, one row at a time: push the panels onto their pre-fitted dowels, turn the cam locks, screw on the pre-drilled back, then stand it up. No screw heads show on the outside.</p></details>
+      <details><summary>Is it safe for tall furniture?</summary><p>Every standing piece taller than 60 cm includes an anti-tip wall bracket kit, and wall boards come with cabinet hangers and a wall rail. If we assemble, we fix it to the wall for you.</p></details>
+      <details><summary>Can I take the cut files to my own carpenter?</summary><p>Yes, that's what they're for. The CSV opens in Excel and imports into most panel-saw optimisers. The drilling map gives every hole relative to the part's front edge.</p></details>
       <details><summary>Do you deliver outside Montenegro?</summary><p>Not yet. Cut files work anywhere, though.</p></details>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="logo logo-footer"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h16M8 16h16M8 23h16M8 9v14M24 9v14M16 9v7M13 16v7"/></svg><span>mjera</span></div>
+    <div class="logo logo-footer"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22V10l9 8 9-8v12"/></svg><span>mjera</span></div>
     <p>Furniture made to measure, from Montenegro. · <a id="footer-mail" href="#">orders@mjera.me</a></p>
   </footer>
 
@@ -289,8 +315,8 @@
         <li><b>drilling.csv</b> <span id="x-holes"></span></li>
         <li><b>sheets.svg</b> <span id="x-sheets"></span></li>
         <li><b>front-elevation.svg</b> assembly drawing with part IDs</li>
-        <li><b>hardware.csv</b> screws, hinges, latches</li>
-        <li><b>assembly-manual.html</b> step-by-step manual for this exact shelf</li>
+        <li><b>hardware.csv</b> screws, hinges, runners, latches</li>
+        <li><b>assembly-manual.html</b> step-by-step manual for this exact design</li>
         <li><b>labels.html</b> part stickers with IDs and FRONT arrows</li>
         <li><b>project.json</b> re-open this design any time</li>
       </ul>

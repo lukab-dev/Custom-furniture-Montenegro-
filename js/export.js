@@ -46,13 +46,13 @@
 
   function summaryText(model, withPrice) {
     const { state, design, cut, price, nest } = model;
-    const style = C.styles.find(s => s.id === state.style);
+    const style = C.styles.find(s => s.id === design.style);
     const lines = [
-      t('{brand} design — {style}', { brand: C.brand, style: t(style.name) }),
+      t('{brand} {product} — {style}', { brand: C.brand, product: t(design.product.name), style: t(style.name) }),
       t('Outer size: {w} × {h} × {d} cm (W × H × D)', { w: state.width, h: state.height, d: state.depth }),
       t('Material: {m}, {c}', { m: t(design.material.name), c: t(design.color.name) }),
-      t('Rows: {r} · Bays: {b} · Doors: {d}', { r: design.R, b: design.rows.reduce((n, r) => n + r.cells.length, 0), d: (state.doors || []).length }),
-      t('Back panels: {yes} · Base: {base}', { yes: t(state.back ? 'yes' : 'no'), base: t({ none: 'None', plinth: 'Plinth', legs: 'Legs' }[state.base]) }),
+      t('Rows: {r} · Bays: {b} · Doors: {d} · Drawers: {w}', { r: design.R, b: design.rows.reduce((n, r) => n + r.cells.length, 0), d: cut.parts.filter(p => p.kind === 'door').length, w: cut.drawers }),
+      t('Back panels: {yes} · Base: {base}', { yes: t(design.hasBack ? 'yes' : 'no'), base: t(design.product.wall ? 'Wall-hung' : { none: 'None', plinth: 'Plinth', legs: 'Legs' }[design.baseKind]) }),
       t('Panels: {p} · Sheets: {s} · Holes: {h}', { p: cut.parts.length, s: nest.reduce((n, g) => n + g.sheets.length, 0), h: cut.holes })
     ];
     if (withPrice) {
@@ -71,10 +71,10 @@
       t('FILES'),
       '  cutlist.csv          ' + t('panel list, grouped. Length is along the grain.'),
       '  drilling.csv         ' + t('every hole per part ID. X along length from end 0, Y from front edge.'),
-      '  hardware.csv         ' + t('screws, hinges, latches, legs.'),
+      '  hardware.csv         ' + t('screws, hinges, latches, runners, legs.'),
       '  sheets.svg           ' + t('nesting layout for each stock sheet (open in a browser or Inkscape).'),
       '  front-elevation.svg  ' + t('where each part ID goes.'),
-      '  assembly-manual.html ' + t('step-by-step manual for this exact shelf (open in a browser, print or save as PDF).'),
+      '  assembly-manual.html ' + t('step-by-step manual for this exact design (open in a browser, print or save as PDF).'),
       '  labels.html          ' + t('part stickers: ID, package, FRONT and LEFT/BOTTOM arrows.'),
       '  project.json         ' + t('re-open this design on the website.'), '',
       t('CONSTRUCTION'),
@@ -83,7 +83,9 @@
       '  ' + t('End panel joints: 2 dowels Ø8 + Minifix 15 cam lock(s); cam on the inside face, bolt in the shelf. Divider joints: dowels only.'),
       '  ' + t('The back (or the end braces when there is no back) overlays the carcass, so carcass parts are shallower by its thickness.'),
       '  ' + t('Drilling X runs from end 0 (LEFT end of shelves, BOTTOM end of verticals). Y is measured from the FRONT edge (from the bottom edge on back panels).'),
-      '  ' + t('Hinge plate holes assume inset clip-on hinges (37 mm system line + door thickness). Check against your hinge spec.'), '',
+      '  ' + t('Hinge plate holes assume inset clip-on hinges (37 mm system line + door thickness). Check against your hinge spec.'),
+      '  ' + t('Bays wider than {w} mm get a pair of doors. The right leaf hinges on the right wall, 16 mm higher than the left.', { w: b.doorPairOver }),
+      '  ' + t('Drawers: inset front screwed to a glued box (sides, box front and back, bottom screwed on from below). Box width = bay − {g} mm for side-mounted full-extension runners. On drawer parts, Y is measured from the bottom edge. Check against your runner spec.', { g: 2 * b.runnerGap }), '',
       t('ASSEMBLY: see assembly-manual.html. In short: build face-down next to the wall, bottom towards the wall, one row at a time from the bottom; lock the cams; screw on the back; stand it up; fix it to the wall.'), '',
       t('Built with {brand} — cut, drilled and delivered in Montenegro if you would rather not.', { brand: C.brand })
     ].join('\r\n');
@@ -95,10 +97,10 @@
       'drilling.csv': drillingCsv(model),
       'hardware.csv': hardwareCsv(model),
       'sheets.svg': sheetsSvg(model),
-      'front-elevation.svg': MJERA.preview.shelf(model.design, model.cut, { labels: true, dims: true }),
+      'front-elevation.svg': MJERA.preview.unit(model.design, model.cut, { labels: true, dims: true }),
       'assembly-manual.html': MJERA.manual.manualHtml(model),
       'labels.html': MJERA.manual.labelsHtml(model),
-      'project.json': JSON.stringify({ app: 'mjera', version: 1, design: model.state }, null, 2),
+      'project.json': JSON.stringify({ app: 'mjera', version: 2, design: model.state }, null, 2),
       'README.txt': readme(model)
     };
   }
@@ -114,7 +116,7 @@
 
   async function downloadPackage(model) {
     const f = files(model);
-    const stamp = `mjera-${model.state.width}x${model.state.height}x${model.state.depth}`;
+    const stamp = `mjera-${model.design.product.id}-${model.state.width}x${model.state.height}x${model.state.depth}`;
     if (window.JSZip) {
       const zip = new JSZip();
       const dir = zip.folder(stamp);

@@ -2,7 +2,7 @@
  * Personal assembly manual + part labels, generated for each design.
  * Both are standalone, printable HTML documents (A4 landscape / A4 label sheet).
  *
- * Drawings show the shelf the way you see it while building: lying face-down,
+ * Drawings show the piece the way you see it while building: lying face-down,
  * bottom towards the wall (top of the page), growing towards you row by row.
  */
 (function () {
@@ -18,11 +18,11 @@
     return 'MJ-' + (h >>> 0).toString(36).toUpperCase().slice(0, 6);
   }
 
-  // Isometric drawing of the shelf lying face-down: bottom towards the wall (back, top-right),
+  // Isometric drawing of the carcass lying face-down: bottom towards the wall (back, top-right),
   // rows growing towards you. built/fresh: Sets of part ids; fresh parts are highlighted + labelled.
   function stepSvg(model, built, fresh, opts = {}) {
     const { design, cut } = model;
-    const { W, Hb, t, h, rows, D, backT, base } = design;
+    const { W, Hb, t, levels, rows, D, backT, base } = design;
     const Dc = D - backT;
     const P = (x, y, z) => [0.94 * x - 0.55 * y, 0.25 * x + 0.45 * y - 0.85 * z];
     const pts = arr => arr.map(q => { const [a, b] = P(...q); return n1(a) + ',' + n1(b); }).join(' ');
@@ -34,7 +34,7 @@
 
     cut.parts.forEach(p => {
       if (!vis(p.id)) return;
-      if (p.kind === 'horizontal') box(p.id, 0, W, p.level * (h + t), p.level * (h + t) + t, 0, Dc, 'c');
+      if (p.kind === 'horizontal') box(p.id, 0, W, levels[p.level], levels[p.level] + t, 0, Dc, 'c');
       else if (p.kind === 'end' || p.kind === 'divider') { const row = rows[p.row]; box(p.id, p.x, p.x + t, row.y0, row.y1, 0, Dc, 'c'); }
       else if (p.kind === 'back' || p.kind === 'brace') box(p.id, p.x0 || 0, (p.x0 || 0) + p.L, p.y0 || 0, (p.y0 || 0) + p.Wd, Dc, Dc + backT, 'b');
       else if (p.kind === 'plinth') { /* drawn as one frame below */ }
@@ -91,10 +91,10 @@
 
   function manualHtml(model) {
     const { state, design, cut } = model;
-    const { R, rows, t, h, W, Hb } = design;
+    const { R, rows, t, W } = design;
+    const wall = !!design.product.wall;
     const code = designCode(state);
-    const style = C.styles.find(s => s.id === state.style);
-    const H = cut.parts.filter(p => p.kind === 'horizontal').sort((a, b) => a.level - b.level);
+        const H = cut.parts.filter(p => p.kind === 'horizontal').sort((a, b) => a.level - b.level);
     const vertsOf = r => cut.parts.filter(p => (p.kind === 'end' || p.kind === 'divider') && p.row === r).sort((a, b) => a.x - b.x);
     const pages = [];
     const page = (title, body, n) => pages.push(`<section class="page"><header><h2>${n ? `<span class="n">${String(n).padStart(2, '0')}</span>` : ''}${title}</h2><span class="code">${C.brand} · ${code}</span></header>${body}<footer>${pages.length + 1}</footer></section>`);
@@ -102,21 +102,21 @@
     // Cover
     const B = v => `<b>${esc(v)}</b>`;
     const and = arr => arr.map(B).join(T(' and '));
-    page(T('Your shelf manual'), `<div class="cover"><div><p class="big">${esc(T(style.name))} · ${state.width} × ${state.height} × ${state.depth} cm</p>
-      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}<br>${T('{rows} rows · {bays} bays · {doors} doors', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
-      <p class="muted">${T('Design code {code}. Keep this manual: it is made for this shelf only.', { code })}</p></div>
-      <div class="drawing">${MJERA.preview.shelf(design, cut, { labels: true, dims: true })}</div></div>`);
+    page(T('Your assembly manual'), `<div class="cover"><div><p class="big">${esc(T(design.product.name))} · ${state.width} × ${state.height} × ${state.depth} cm</p>
+      <p>${esc(T(design.material.name))}, ${esc(T(design.color.name))}<br>${T('{rows} rows · {bays} bays · {doors} doors · {drawers} drawers', { rows: R, bays: rows.reduce((n, r) => n + r.cells.length, 0), doors: cut.parts.filter(p => p.kind === 'door').length, drawers: cut.drawers })}<br>${T('{panels} panels in {pkgs} packages', { panels: cut.parts.length, pkgs: new Set(cut.parts.map(p => p.pkg)).size + 1 })}</p>
+      <p class="muted">${T('Design code {code}. Keep this manual: it is made for this piece only.', { code })}</p></div>
+      <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true, dims: true })}</div></div>`);
 
     // Tips
     const tip = (title, text, cls) => `<div${cls ? ` class="${cls}"` : ''}><b>${T(title)}</b><p>${text}</p></div>`;
     page(T('Read before you start'), `<div class="tips">
       ${tip('Two people.', T('Building takes one person; lifting takes two.'))}
-      ${tip('Build next to the wall.', T('Protect the floor with the cardboard or a rug, right where the shelf will stand.'))}
-      ${tip('Face-down, bottom to the wall.', T('Leave a gap of about one shelf depth ({d} cm) between the bottom edge and the wall, so it stands up in place.', { d: state.depth }))}
+      ${tip('Build next to the wall.', T(wall ? 'Protect the floor with the cardboard or a rug, below where it will hang.' : 'Protect the floor with the cardboard or a rug, right where it will stand.'))}
+      ${wall ? tip('Face-down on the floor.', T('It is built lying on its front, then lifted onto the wall rail.')) : tip('Face-down, bottom to the wall.', T('Leave a gap of about the depth of the unit ({d} cm) between the bottom edge and the wall, so it stands up in place.', { d: state.depth }))}
       ${tip('Read the stickers.', T('Each part has an ID. ▼ FRONT marks the edge that goes on the floor. ◀ LEFT / ◀ BOTTOM marks the end that points left or down.'))}
       ${tip('Start with the lowest row.', T('Then work towards yourself, one row at a time, exactly as the steps show.'))}
       ${tip('Tools.', T('PH2 screwdriver, rubber mallet (tap through a scrap of board), drill for the wall plugs.'))}
-      ${tip('⚠ Fix it to the wall.', T('The wall brackets are in the hardware bag. An unfixed shelf can tip over.'), 'warn')}
+      ${wall ? tip('⚠ Check the wall.', T('Use plugs and screws that suit your wall, and make sure it can carry the unit and what you put in it.'), 'warn') : !cut.wallBrackets ? '' : tip('⚠ Fix it to the wall.', T('The wall brackets are in the hardware bag. Unfixed furniture can tip over.'), 'warn')}
     </div>`);
 
     // Parts & hardware
@@ -125,7 +125,7 @@
       ${groups.map(g => `<tr><td>#${g.pkg} ${esc(T(cut.PKG_NAMES[g.pkg]))}</td><td>${g.ids.join(' ')}</td><td>${esc(T(g.name))}</td><td>${g.L} × ${g.Wd}</td></tr>`).join('')}
       </tbody></table><table><thead><tr><th>${T('#6 Hardware')}</th><th>${T('Qty')}</th></tr></thead><tbody>
       ${cut.hardware.map(x => `<tr><td>${esc(T(x.name, x.vars))}</td><td>${x.qty}</td></tr>`).join('')}</tbody></table></div>
-      <p class="muted">${T('Dowels, cam bolts, cams and hinge cups come already fitted to the panels.')}</p>`);
+      <p class="muted">${T('Dowels, cam bolts, cams and hinge cups come already fitted to the panels. Drawer boxes come glued and square.')}</p>`);
 
     // Build steps
     let n = 1;
@@ -156,31 +156,58 @@
     // Back or braces
     const backs = cut.parts.filter(p => p.kind === 'back' || p.kind === 'brace');
     if (backs.length) {
-      const lay = state.back ? (backs.length > 1 ? 'Lay the back panels on, ◀ BOTTOM towards the wall.' : 'Lay the back panel on, ◀ BOTTOM towards the wall.') : 'Lay a brace on each end of every row, ◀ BOTTOM towards the wall.';
-      page(T(state.back ? 'The back' : 'End braces'), `<div class="step"><div class="text">${partsList(cut, backs.map(p => p.id))}
+      const lay = design.hasBack ? (backs.length > 1 ? 'Lay the back panels on, ◀ BOTTOM towards the wall.' : 'Lay the back panel on, ◀ BOTTOM towards the wall.') : 'Lay a brace on each end of every row, ◀ BOTTOM towards the wall.';
+      page(T(design.hasBack ? 'The back' : 'End braces'), `<div class="step"><div class="text">${partsList(cut, backs.map(p => p.id))}
         <ol><li>${T(lay)}</li>
-        <li>${T('Line the edges up with the outside of the shelf. The pre-drilled holes sit right over the shelves and panels.')}</li>
-        <li>${T('Screw down with the 3.5×16 screws, corners first. This squares the shelf.')}</li></ol></div>
+        <li>${T('Line the edges up with the outside of the carcass. The pre-drilled holes sit right over the shelves and panels.')}</li>
+        <li>${T('Screw down with the 3.5×16 screws, corners first. This squares the carcass.')}</li></ol></div>
         <div class="drawing">${stepSvg(model, built, new Set(backs.map(p => p.id)))}</div></div>`, n++);
       backs.forEach(p => built.add(p.id));
     }
 
     // Base
-    if (state.base !== 'none') {
+    if (design.baseKind !== 'none') {
       const plinth = cut.parts.filter(p => p.kind === 'plinth');
-      page(T(state.base === 'plinth' ? 'The plinth' : 'The legs'), `<div class="step"><div class="text">${plinth.length ? partsList(cut, plinth.map(p => p.id)) : ''}
-        ${state.base === 'plinth'
+      page(T(design.baseKind === 'plinth' ? 'The plinth' : 'The legs'), `<div class="step"><div class="text">${plinth.length ? partsList(cut, plinth.map(p => p.id)) : ''}
+        ${design.baseKind === 'plinth'
           ? `<ol><li>${T('Glue the dowels and push the plinth frame together: returns between the front and back rail.')}</li><li>${T('Place it against the outside of {id}, set back 40 mm from the front and fixed with the angle brackets.', { id: B(H[0].id) })}</li></ol>`
           : `<ol><li>${T('Screw the {n} legs to the outside of {id}, about 50 mm in from each corner{mid}.', { n: cut.hardware.find(x => x.id === 'leg').qty, id: B(H[0].id), mid: W > 1200 ? T(' plus two in the middle') : '' })}</li></ol>`}</div>
-        <div class="drawing">${stepSvg(model, built, new Set(), { plinth: state.base === 'plinth', legs: state.base === 'legs' })}</div></div>`, n++);
+        <div class="drawing">${stepSvg(model, built, new Set(), { plinth: design.baseKind === 'plinth', legs: design.baseKind === 'legs' })}</div></div>`, n++);
     }
 
-    // Lift and fix
-    page(T('Stand it up and fix it to the wall'), `<div class="step"><div class="text">
-      <ol><li>${T('With two people, lift the shelf by the vertical panels, as close to the middle as possible. It pivots on its bottom edge and ends up against the wall.')}</li>
-      <li>${T('Screw the {n} L-brackets to the top of {id}, then mark, drill and plug the wall. Use plugs that suit your wall.', { n: cut.wallBrackets, id: B(H[R].id) })}</li>
-      <li class="warn">${T('Never use the shelf before it is fixed to the wall.')}</li></ol></div>
-      <div class="drawing">${MJERA.preview.shelf(design, cut, { dims: true })}</div></div>`, n++);
+    // Lift and fix, or hang
+    if (wall) {
+      page(T('Hang it on the wall'), `<div class="step"><div class="text">
+        <ol><li>${T('Screw the {n} cabinet hangers inside the top corners of the carcass, against the back.', { n: cut.hangers })}</li>
+        <li>${T('Fix the wall rail dead level, with plugs and screws that suit your wall.')}</li>
+        <li>${T('With two people, lift the unit onto the rail. Level it and pull it tight to the wall with the hanger screws.')}</li>
+        <li class="warn">${T('A wall-hung unit carries less than a standing one. Never climb or lean on it.')}</li></ol></div>
+        <div class="drawing">${MJERA.preview.unit(design, cut, { dims: true })}</div></div>`, n++);
+    } else {
+      page(T(cut.wallBrackets ? 'Stand it up and fix it to the wall' : 'Stand it up'), `<div class="step"><div class="text">
+        <ol><li>${T('With two people, lift it by the vertical panels, as close to the middle as possible. It pivots on its bottom edge and ends up against the wall.')}</li>
+        ${cut.wallBrackets ? `<li>${T('Screw the {n} L-brackets to the top of {id}, then mark, drill and plug the wall. Use plugs that suit your wall.', { n: cut.wallBrackets, id: B(H[R].id) })}</li>
+        <li class="warn">${T('Never use it before it is fixed to the wall.')}</li>` : `<li>${T('Push it into place and check that it stands level.')}</li>`}</ol></div>
+        <div class="drawing">${MJERA.preview.unit(design, cut, { dims: true })}</div></div>`, n++);
+    }
+
+    // Wardrobe rails
+    if (cut.rails) {
+      page(T('Hanging rails'), `<div class="step"><div class="text">
+        <ol><li>${T('In each bay of the tall row, screw a rail support to both walls: 60 mm below the shelf above, centred front to back.')}</li>
+        <li>${T('Cut each rail 5 mm shorter than its bay and drop it into the supports.')}</li></ol></div>
+        <div class="drawing">${MJERA.preview.unit(design, cut, {})}</div></div>`, n++);
+    }
+
+    // Drawers
+    const fronts = cut.parts.filter(p => p.kind === 'drawerFront');
+    if (fronts.length) {
+      page(T('Drawers'), `<div class="step"><div class="text">${partsList(cut, fronts.map(p => p.id))}
+        <ol><li>${T('Building from cut files? Glue the dowels, join the two sides to the box front and back, and screw the bottom on from below. Check the box is square.')}</li>
+        <li>${T('Pull each runner apart. Screw the cabinet half to the bay wall, 20 mm back from the front edge, and the drawer half to the box side. Follow the runner leaflet for the height.')}</li>
+        <li>${T('Slide the box in. Hold the drawer front in the opening with an even 2 mm gap all round and screw it on from inside the box with the 4×30 screws.')}</li></ol></div>
+        <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true })}</div></div>`, n++);
+    }
 
     // Doors
     const doors = cut.parts.filter(p => p.kind === 'door');
@@ -189,7 +216,7 @@
         <ol><li>${T('Hook each hinge onto its mounting plate at the front, then press the back until it clicks.')}</li>
         <li>${T('Fit the push latch on the side opposite the hinges, so a push opens the door.')}</li>
         <li>${T('Door crooked? Adjust the hinge screws with a PH2: front screw = depth, middle = height, rear = side to side.')}</li></ol></div>
-        <div class="drawing">${MJERA.preview.shelf(design, cut, { labels: true })}</div></div>`, n++);
+        <div class="drawing">${MJERA.preview.unit(design, cut, { labels: true })}</div></div>`, n++);
     }
 
     // Care
@@ -207,12 +234,12 @@
       body { margin: 0; font: 14px/1.5 "Inter", Arial, sans-serif; color: #1f1e1b; background: #ebe6dd; }
       .page { background: #fff; width: 100%; max-width: 1100px; margin: 16px auto; padding: 28px 36px 18px; min-height: 700px; display: flex; flex-direction: column; break-after: page; position: relative; }
       header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #e4ded3; margin-bottom: 18px; }
-      h2 { font: 400 30px/1.2 Georgia, serif; margin: 0 0 10px; }
-      .n { display: inline-block; min-width: 54px; color: #b7634a; font-weight: 600; }
+      h2 { font: 600 28px/1.2 "Inter", Arial, sans-serif; margin: 0 0 10px; }
+      .n { display: inline-block; min-width: 54px; color: #e4572e; font-weight: 700; }
       .code { color: #8a857b; font-size: 12px; }
       footer { margin-top: auto; text-align: right; color: #8a857b; font-size: 12px; }
       .cover { display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: center; flex: 1; }
-      .big { font: 400 26px/1.25 Georgia, serif; }
+      .big { font: 600 24px/1.25 "Inter", Arial, sans-serif; }
       .muted { color: #6b675f; font-size: 13px; }
       .drawing svg { width: 100%; height: auto; max-height: 520px; display: block; }
       .tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -241,7 +268,8 @@
     const { state, cut } = model;
     const code = designCode(state);
     const arrow = p => T(p.kind === 'horizontal' ? '◀ LEFT end' : (p.kind === 'back' || p.kind === 'brace' || p.kind === 'end' || p.kind === 'divider') ? '◀ BOTTOM end' : p.kind === 'door' ? '◀ HINGE side' : '');
-    const edge = p => T((p.kind === 'back' || p.kind === 'brace') ? 'countersinks face out' : p.kind === 'plinth' ? '▼ FLOOR edge' : '▼ FRONT edge');
+    const box = p => /^drawer/.test(p.kind);
+    const edge = p => T((p.kind === 'back' || p.kind === 'brace' || p.kind === 'drawerBottom') ? 'countersinks face out' : p.kind === 'plinth' ? '▼ FLOOR edge' : box(p) ? '▼ BOTTOM edge' : '▼ FRONT edge');
     const cells = cut.parts.map(p => `<div class="lbl"><div class="top"><span class="id">${esc(p.id)}</span><span class="pkg">#${p.pkg}</span></div>
       <div class="name">${esc(T(p.name))} · ${p.L}×${p.Wd}×${p.T}</div><div class="arrows"><span>${arrow(p)}</span><span>${edge(p)}</span></div>
       <div class="code">${C.brand} ${code}</div></div>`).join('');
