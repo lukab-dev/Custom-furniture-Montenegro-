@@ -32,6 +32,14 @@ It deploys as-is to GitHub Pages, Netlify, Cloudflare Pages and similar hosts.
 
 One neutral palette with a single orange accent, Inter Tight for headings and Inter for text. Surfaces are separated by space and tone instead of borders. Furniture is drawn in one-point perspective from eye height, so low pieces show their top, with wood grain on the oak and walnut decors and a soft floor shadow. All tokens (colours, radii, type) are at the top of `css/styles.css`. Motion is limited to fade-ins and a cross-fade when switching product, and is switched off for visitors who ask for reduced motion.
 
+## 3D view
+
+The hero, the range tiles and the designer are rendered in real time with [three.js](https://threejs.org) (`js/view3d.js`). Each board of the design becomes a box with its own material: wood grain that follows the board's long axis, layered edges on plywood, a studio light environment and one soft shadow-casting light. Doors swing and drawers slide with the "open" button, parts drop into place when the product changes, and you can drag to look around.
+
+- **No build step.** three.js r187 plus OrbitControls and RoomEnvironment is checked in as one file, `vendor/three.bundle.min.js` (564 KB, about 145 KB gzipped). To rebuild it: `npm i esbuild three`, write an entry file that re-exports the names `js/view3d.js` uses, then `esbuild entry.js --bundle --minify --format=esm`.
+- **Fallback.** Without WebGL 2, or when the page is opened from `file://`, the site uses the SVG drawings from `js/preview.js`. The cube button in the designer switches between 3D and the flat front view, which keeps the drag-to-resize handles.
+- **Not yet:** ambient occlusion, real fittings (hinges, runners) and photographic textures. The materials are procedural.
+
 ## Languages
 
 The site has two languages, switched with **EN | NAŠ** in the header:
@@ -51,7 +59,8 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | `js/cutlist.js` | Panels, edge banding, drilling coordinates and hardware. |
 | `js/nesting.js` | Packs panels onto stock sheets (guillotine shelf packing, kerf + trim aware, respects grain). |
 | `js/pricing.js` | Price estimate: sheets, finish, cutting, drilling, hardware, QC, margin and VAT. |
-| `js/preview.js` | SVG renderers: perspective front view and sheet layouts. |
+| `js/preview.js` | SVG renderers: flat front view (2D mode, manual, fallback) and sheet layouts. |
+| `js/view3d.js` | Real-time 3D view (three.js): geometry, materials, lighting, door/drawer animation, tile stills. |
 | `js/export.js` | Builds the cut-file package (CSV/SVG/JSON in a ZIP). |
 | `js/app.js` | UI, state, shareable links (`#d=…`), order and export dialogs. |
 

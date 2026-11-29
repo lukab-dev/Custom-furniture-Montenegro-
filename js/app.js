@@ -11,8 +11,10 @@
   const DEFAULT = { ...SHARED, ...defaultsFor(C.products[0].id) };
 
   let state = loadState();
-  const ui = { dims: true, person: true };   // view-only toggles, not saved in the link
+  const ui = { dims: true, person: true, view3d: false, open: false };   // view-only toggles, not saved in the link
   let model = null;
+  let viewer = null, heroViewer = null, drawnProduct = null;
+  const still = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let shownProduct = null;
 
   // ---------- state & URL ----------
@@ -107,15 +109,7 @@
     $('#clear-doors').addEventListener('click', () => set({ doors: [], drawers: [] }));
 
     // Tap a bay: open → door → drawer (where one fits) → open
-    $('#preview').addEventListener('click', e => {
-      const hit = e.target.closest('.hit'); if (!hit) return;
-      const k = hit.dataset.key;
-      const cell = model.design.rows.flatMap(r => r.cells).find(c => c.key === k);
-      const without = a => a.filter(x => x !== k);
-      if (!cell.front) set({ doors: state.doors.concat(k) });
-      else if (cell.front === 'door' && cell.canDrawer) set({ doors: without(state.doors), drawers: state.drawers.concat(k) });
-      else set({ doors: without(state.doors), drawers: without(state.drawers) });
-    });
+    $('#preview').addEventListener('click', e => { const hit = e.target.closest('.hit'); if (hit) cycleFront(hit.dataset.key); });
 
     $$('.stage .tab').forEach(tab => tab.addEventListener('click', () => {
       $$('.stage .tab').forEach(x => { x.classList.toggle('is-active', x === tab); x.setAttribute('aria-selected', x === tab); });
@@ -158,6 +152,8 @@
     });
     toggle($('#tg-person'), 'person');
     toggle($('#tg-dims'), 'dims');
+    toggle($('#tg-3d'), 'view3d');
+    toggle($('#tg-open'), 'open');
     $('#pv-share').addEventListener('click', () => copy(shareUrl(), t('Link copied — share or bookmark it.')));
     $('#btn-parts').addEventListener('click', () => { showParts('cutlist'); $('#dlg-parts').showModal(); });
     $('#parts-tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) showParts(b.dataset.v); });
@@ -195,11 +191,65 @@
     const mail = $('#footer-mail'); mail.textContent = C.contactEmail; mail.href = 'mailto:' + C.contactEmail;
   }
 
+  function cycleFront(k) {
+    const cell = model.design.rows.flatMap(r => r.cells).find(c => c.key === k);
+    if (!cell) return;
+    const without = a => a.filter(x => x !== k);
+    if (!cell.front) set({ doors: state.doors.concat(k) });
+    else if (cell.front === 'door' && cell.canDrawer) set({ doors: without(state.doors), drawers: state.drawers.concat(k) });
+    else set({ doors: without(state.doors), drawers: without(state.drawers) });
+  }
+
   function pickProduct(id) {
     if (id === state.product || !productById(id)) return;
-    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !still) document.startViewTransition(() => { Object.assign(state, defaultsFor(id)); render(); });
+    // In 3D the parts dropping into place are the transition; in 2D the page cross-fades.
+    if (document.startViewTransition && !still() && !(viewer && ui.view3d)) document.startViewTransition(() => { Object.assign(state, defaultsFor(id)); render(); });
     else set(defaultsFor(id));
+  }
+
+  // ---------- 3D ----------
+  function init3d() {
+    if (!MJERA.view3d) return;
+    viewer = MJERA.view3d.create($('#preview3d'), { interactive: true, onPick: cycleFront });
+    if (!viewer) return;
+    ui.view3d = true;
+    $('#tg-3d').hidden = false;
+
+    // Hero: one piece at a time, slowly turning, opening and closing
+    const order = ['sideboard', 'lowboard', 'wardrobe', 'wallboard', 'shelf'].map(productById);
+    let i = 0, timers = [];
+    const stage = $('#hero-visual');
+    stage.innerHTML = ''; stage.classList.add('has-3d');
+    heroViewer = MJERA.view3d.create(stage, { sway: true, azimuth: 0.45 });
+    if (heroViewer) {
+      const show = first => {
+        const p = order[i];
+        heroViewer.setOpen(false);
+        heroViewer.update(showcase(p), { assemble: !first, snap: first });
+        stage.dataset.product = p.id; heroChip();
+        timers.forEach(clearTimeout);
+        if (!still()) timers = [setTimeout(() => heroViewer.setOpen(true), 2600), setTimeout(() => heroViewer.setOpen(false), 5400)];
+      };
+      show(true);
+      if (!still()) setInterval(() => { if (document.hidden) return; i = (i + 1) % order.length; show(false); }, 7600);
+    } else heroFallback();
+
+    // Range tiles: rendered stills instead of drawings
+    setTimeout(() => {
+      if (!thumbs) thumbs = MJERA.view3d.thumbnails(C.products.map(showcase), 520, 650);
+      paintThumbs();
+    }, 60);
+  }
+  let thumbs = null;
+  function paintThumbs() {
+    if (!thumbs) return;
+    C.products.forEach((p, k) => { const m = $(`#range-grid [data-product=${p.id}] .tile-media`); if (m && thumbs[k]) m.innerHTML = `<img src="${thumbs[k]}" alt="" loading="lazy">`; });
+  }
+  function heroFallback() { $('#hero-visual').innerHTML = MJERA.preview.unit(showcase(productById('sideboard')), null, { mini: true }); $('#hero-visual').dataset.product = 'sideboard'; }
+  function heroChip() {
+    const p = productById($('#hero-visual').dataset.product || 'sideboard');
+    $('#hero-chip-name').textContent = t(p.name);
+    $('#hero-chip-price').textContent = `${t('from')} €${fromPrice(p)}`;
   }
 
   function headerHeight() {
@@ -242,10 +292,9 @@
     $('#delivery').innerHTML = C.pricing.delivery.map(z => `<option value="${z.id}">${t(z.name)} — ${z.price ? '€' + z.price : t('free')}</option>`).join('');
     $('#hero-export-price').textContent = money(C.pricing.exportPackage);
     $('#plan-export-price').textContent = money(C.pricing.exportPackage);
-    // Hero: the whole range standing in a row, at true relative scale
-    const lineup = ['wardrobe', 'sideboard', 'wallboard', 'lowboard', 'shelf'].map(id => showcase(productById(id)));
-    const total = lineup.reduce((n, d) => n + d.W + 80, 0);
-    $('#hero-visual').innerHTML = lineup.map(d => `<span style="width:${((d.W + 80) / total * 100).toFixed(2)}%">${MJERA.preview.unit(d, null, { mini: true })}</span>`).join('');
+    if (!heroViewer) heroFallback();
+    heroChip();
+    paintThumbs();
     shownProduct = null;
   }
 
@@ -309,7 +358,16 @@
     $('#clear-doors').hidden = !(s.doors.length + s.drawers.length);
     $('#fronts-note').textContent = t(design.runner ? 'Tap a compartment to change its front: open, door, drawer.' : 'Tap a compartment to add or remove a door. Drawers need more depth.');
 
-    $('#preview').innerHTML = MJERA.preview.unit(design, cut, { interactive: true, dims: ui.dims, person: ui.person });
+    const in3d = !!viewer && ui.view3d;
+    $('#preview3d').hidden = !in3d; $('#preview').hidden = in3d;
+    $('#tg-open').hidden = !in3d;
+    if (in3d) {
+      viewer.update(design, { assemble: drawnProduct !== null && drawnProduct !== p.id });
+      viewer.set({ person: ui.person, dims: ui.dims });
+      viewer.setOpen(ui.open);
+    } else $('#preview').innerHTML = MJERA.preview.unit(design, cut, { interactive: true, dims: ui.dims, person: ui.person });
+    drawnProduct = p.id;
+    $('#hint-text').textContent = t(in3d ? 'Drag to look around. Tap a compartment to change its front.' : 'Tap a compartment to change its front. Drag the round handles to resize.');
     $('#readout').textContent = `${t(p.name)} · ${s.width} × ${s.height} × ${s.depth} cm`;
     $('#warnings').innerHTML = design.warnings.concat(nest.flatMap(g => g.oversize.map(q => t("{id} ({L}×{W}) doesn't fit on a stock sheet.", { id: q.id, L: q.L, W: q.Wd }))))
       .map(w => `<li>${w}</li>`).join('');
@@ -429,6 +487,8 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     buildControls();
+    $('#hero-chip').addEventListener('click', () => { pickProduct($('#hero-visual').dataset.product); $('#configure').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    init3d();
     render();
     polish();
     document.addEventListener('mjera:lang', () => { relabel(); render(); MJERA.i18n.apply(document.body); });

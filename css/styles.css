@@ -80,7 +80,7 @@ p { text-wrap: pretty; }
 /* ---------- type ---------- */
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-h1 { font: 600 clamp(42px, 7.2vw, 96px)/.98 var(--display); letter-spacing: -.05em; margin: 0 0 24px; }
+h1 { font: 600 clamp(42px, 5.4vw, 84px)/.98 var(--display); letter-spacing: -.05em; margin: 0 0 24px; }
 h1 em { font-style: normal; color: #a1a1aa; }
 .lede { font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--ink-2); max-width: 36em; margin: 0 0 32px; }
 .section-title { font: 600 clamp(30px, 4.2vw, 56px)/1.02 var(--display); letter-spacing: -.045em; margin: 0; max-width: 16em; }
@@ -88,8 +88,9 @@ h1 em { font-style: normal; color: #a1a1aa; }
 .section-lede { font-size: clamp(17px, 1.3vw, 19px); color: var(--ink-2); max-width: 38em; margin: -12px 0 clamp(24px, 3vw, 40px); }
 
 /* ---------- hero ---------- */
-.hero { max-width: var(--wrap); margin: 0 auto; padding: clamp(40px, 7vw, 104px) var(--gutter) 0; }
-.hero-copy { max-width: 1040px; }
+.hero { max-width: var(--wrap); margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.hero-copy { min-width: 0; }
+.hero-facts { grid-column: 1 / -1; }
 .hero .eyebrow { background: var(--surface); border: 1px solid var(--line); padding: 7px 14px 7px 12px; border-radius: 999px; color: var(--ink-2); margin-bottom: 28px; }
 .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
 .hero-visual {
@@ -345,6 +346,30 @@ select { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid #d4d4
 
 /* mobile-only controls (hidden on desktop) */
 .ctrl-tabs, .mbar { display: none; }
+
+/* ---------- 3D ---------- */
+.preview-3d { padding: 0; position: relative; overflow: hidden; }
+.view3d-canvas { display: block; width: 100%; height: 100%; cursor: grab; outline: 0; }
+.view3d-canvas.is-dragging { cursor: grabbing; }
+.view3d-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.view3d-labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); background: color-mix(in srgb, var(--surface) 88%, transparent); padding: 3px 9px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.06); will-change: transform; }
+.hero-stage { position: relative; min-width: 0; }
+.hero-stage .hero-visual { margin-top: 0; }
+.hero-visual.has-3d { padding: 0; height: clamp(320px, min(48vw, 72vh), 680px); position: relative; overflow: hidden; display: block; }
+.hero-visual.has-3d .view3d-labels { display: none; }
+.hero-chip { position: absolute; left: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 24px); display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 18px; border: 0; border-radius: 999px; cursor: pointer; background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 14px; font-weight: 600; transition: background .15s; }
+.hero-chip:hover { background: var(--surface); }
+.hero-chip-price { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.hero-chip .arrow { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; transition: transform .25s var(--ease); }
+.hero-chip:hover .arrow { transform: translateX(2px); }
+.tile-media img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s var(--ease); }
+.tile-media:has(img) { padding: 4% 2% 0; }
+.tile:hover .tile-media img { transform: scale(1.05); }
+@media (max-width: 1020px) {
+  .preview.preview-3d { padding: 0; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual.has-3d { height: clamp(300px, 70vw, 520px); }
+}
 
 /* motion */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
