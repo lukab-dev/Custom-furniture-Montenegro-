@@ -1,5 +1,7 @@
 /*
  * Mjera — business configuration.
+ * Mjera makes budget made-to-measure furniture: lowboards, sideboards, shelves, wall boards
+ * and wardrobes, in board materials only (see docs/research/pickawood.md).
  * All prices are PLACEHOLDERS in EUR incl. 21% VAT logic below.
  * Calibrate them against real quotes from your board supplier / CNC shop.
  */
@@ -11,22 +13,69 @@ MJERA.config = {
   whatsapp: '38200000000',              // TODO: real number, digits only, with country code
   checkoutUrl: null,                    // TODO: Stripe Payment Link for the file package. null = demo mode
 
-  limits: {
-    width:  { min: 40,  max: 240, step: 1 },   // cm
-    height: { min: 30,  max: 240, step: 1 },   // cm (incl. base)
-    depths: [24, 32, 40],                      // cm
-    rowHeight: { min: 180, max: 450 },         // mm clear height per compartment
-    maxSpan: 800                               // mm, warn above this shelf span (18 mm board)
-  },
+  // Product range. Each product reuses the same construction engine with its own limits and defaults.
+  // bay: [widest, narrowest] target bay width in mm for the Density slider.
+  products: [
+    {
+      id: 'lowboard', name: 'Lowboard', title: 'Lowboards & TV units',
+      desc: 'Low and long. For the TV, records, or under a window.',
+      limits: { width: { min: 80, max: 240 }, height: { min: 35, max: 65 }, depths: [32, 40, 48], rowHeight: { min: 180, max: 420 }, bay: [900, 350], maxSpan: 900 },
+      bases: ['legs', 'plinth', 'none'],
+      defaults: { style: 'raster', width: 180, height: 45, depth: 40, rows: 1, density: 55, base: 'legs', back: true, doors: ['0-0'], drawers: ['0-2'] },
+      show: { material: 'mel', color: 'oak' }
+    },
+    {
+      id: 'sideboard', name: 'Sideboard', title: 'Sideboards',
+      desc: 'Closed storage at hip height, with doors and drawers.',
+      limits: { width: { min: 80, max: 240 }, height: { min: 65, max: 110 }, depths: [40, 48], rowHeight: { min: 200, max: 450 }, bay: [900, 350], maxSpan: 900 },
+      bases: ['plinth', 'legs', 'none'],
+      defaults: { style: 'raster', width: 160, height: 80, depth: 40, rows: 2, density: 55, base: 'plinth', back: true, doors: ['0-0', '0-1', '0-2'], drawers: ['1-0', '1-1', '1-2'] },
+      show: { material: 'mdf', color: 'olive' }
+    },
+    {
+      id: 'shelf', name: 'Shelf', title: 'Shelves & bookcases',
+      desc: 'Open shelving in four patterns, up to ceiling height.',
+      limits: { width: { min: 40, max: 240 }, height: { min: 30, max: 240 }, depths: [24, 32, 40], rowHeight: { min: 180, max: 450 }, bay: [750, 280], maxSpan: 800 },
+      bases: ['plinth', 'legs', 'none'],
+      defaults: { style: 'raster', width: 160, height: 120, depth: 32, rows: 3, density: 45, base: 'plinth', back: true, doors: ['0-0', '0-3'], drawers: [] },
+      show: { material: 'ply', color: 'natural' }
+    },
+    {
+      id: 'wallboard', name: 'Wall board', title: 'Wall boards',
+      desc: 'Hangs on the wall and keeps the floor free.',
+      wall: true, forceBack: true,
+      limits: { width: { min: 60, max: 240 }, height: { min: 22, max: 90 }, depths: [20, 24, 32], rowHeight: { min: 180, max: 420 }, bay: [900, 300], maxSpan: 800 },
+      bases: ['none'],
+      defaults: { style: 'raster', width: 160, height: 40, depth: 24, rows: 1, density: 50, base: 'none', back: true, doors: ['0-1'], drawers: [] },
+      show: { material: 'mdf', color: 'adria' }
+    },
+    {
+      id: 'wardrobe', name: 'Wardrobe', title: 'Wardrobes',
+      desc: 'Hanging rail, top shelf, doors and drawers.',
+      layout: 'wardrobe', forceBack: true, styles: ['raster'],
+      limits: { width: { min: 50, max: 240 }, height: { min: 180, max: 240 }, depths: [45, 60], bay: [1000, 450], maxSpan: 1000 },
+      bases: ['plinth', 'none'],
+      defaults: { style: 'raster', width: 150, height: 220, depth: 60, rows: 3, density: 50, base: 'plinth', back: true, doors: ['1-0', '1-1', '2-0', '2-1'], drawers: ['0-0', '0-1'] },
+      show: { material: 'mel', color: 'grey' }
+    }
+  ],
 
   build: {
     t: 18,            // carcass board thickness (mm)
     kerf: 4,          // saw kerf (mm)
     trim: 10,         // edge trim on each sheet side (mm)
-    doorGap: 2,       // gap around inset doors (mm)
+    doorGap: 2,       // gap around inset doors and drawer fronts (mm)
+    doorPairOver: 600, // bays wider than this get a pair of doors (mm)
+    wallFixOver: 600, // standing units taller than this get anti-tip wall brackets (mm)
     plinthHeight: 80, // mm
     legHeight: 100,   // mm
-    connectorInset: 40 // mm from front/back edge for dowels
+    connectorInset: 40, // mm from front/back edge for dowels
+    // Drawers: side-mounted full-extension ball-bearing runners (12.7 mm each side, rounded to 13)
+    runnerGap: 13,
+    runnerLengths: [500, 450, 400, 350, 300, 250],
+    drawer: { maxHeight: 400, minWidth: 250, maxWidth: 1000, boxMax: 200, lift: 15 },
+    // Wardrobe rows (clear heights, mm)
+    wardrobe: { lowerRow: 220, topMin: 300, hangMin: 900, hangMax: 1500 }
   },
 
   styles: [
@@ -36,10 +85,26 @@ MJERA.config = {
     { id: 'mosaic',  name: 'Mosaic',  desc: 'Irregular rhythm. Shuffle until it feels right.' }
   ],
 
+  // Budget range: no solid wood. Dekor is the entry material, Multiplex and lacquered MDF are upgrades.
   materials: [
     {
-      id: 'ply', name: 'Birch plywood', short: 'Plywood',
-      desc: '18 mm birch ply, layered edge left visible, matte lacquer.',
+      id: 'mel', name: 'Dekor (melamine board)', short: 'Dekor',
+      desc: '18 mm melamine-faced board, 1 mm ABS edging on visible edges. Our lowest price.',
+      sheet: [2800, 2070], pricePerSheet: 52, grain: false,
+      edgeBanding: true, edgePerM: 1.4, finishPerM2: 0,
+      back: { name: 'HDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 28 },
+      colors: [
+        { id: 'white', name: 'Premium white', hex: '#f4f4f1' },
+        { id: 'grey',  name: 'Pebble grey',   hex: '#b4b2ac' },
+        { id: 'mist',  name: 'Mist blue',     hex: '#9fb3bd' },
+        { id: 'oak',   name: 'Natural oak',   hex: '#c9a679', grain: true },
+        { id: 'walnut',name: 'Walnut',        hex: '#6b4a33', grain: true },
+        { id: 'black', name: 'Black',         hex: '#2a2a2a' }
+      ]
+    },
+    {
+      id: 'ply', name: 'Multiplex (birch plywood)', short: 'Multiplex',
+      desc: '18 mm birch plywood, layered edge left visible, matte lacquer.',
       sheet: [2500, 1250], pricePerSheet: 118, grain: true,
       edgeBanding: false, finishPerM2: 9,
       back: { name: 'Birch plywood 9 mm', t: 9, sheet: [2500, 1250], pricePerSheet: 62 },
@@ -63,20 +128,6 @@ MJERA.config = {
         { id: 'terra',  name: 'Terracotta',  hex: '#b7634a' },
         { id: 'ink',    name: 'Ink',         hex: '#24262a' }
       ]
-    },
-    {
-      id: 'mel', name: 'Melamine chipboard', short: 'Melamine',
-      desc: '18 mm melamine-faced board, 1 mm ABS edging on visible edges.',
-      sheet: [2800, 2070], pricePerSheet: 52, grain: false,
-      edgeBanding: true, edgePerM: 1.4, finishPerM2: 0,
-      back: { name: 'HDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 28 },
-      colors: [
-        { id: 'white', name: 'Premium white', hex: '#f4f4f1' },
-        { id: 'grey',  name: 'Pebble grey',   hex: '#a9a7a1' },
-        { id: 'oak',   name: 'Natural oak',   hex: '#c9a679', grain: true },
-        { id: 'walnut',name: 'Walnut',        hex: '#6b4a33', grain: true },
-        { id: 'black', name: 'Black',         hex: '#2a2a2a' }
-      ]
     }
   ],
 
@@ -92,10 +143,15 @@ MJERA.config = {
       backScrew: 0.03,
       hinge: 4.2,            // clip-on soft-close cup hinge incl. plate
       pushLatch: 3.5,
+      runner: 9,             // pair of full-extension ball-bearing runners, push-to-open
+      frontScrew: 0.05,
+      rail: 6,               // wardrobe rail cut to length + 2 supports
+      hanger: 7,             // concealed cabinet hanger + share of wall rail
       leg: 6,
       bracket: 0.4,
       wallFix: 1.5           // L-bracket + screws + plug, per bracket
     },
+    drawerAssembly: 5,       // gluing and squaring one drawer box
     preinstallPerFitting: 0.12, // fitting dowels, bolts, cams, hinges before shipping
     margin: 1.3,             // workshop margin on cost
     vat: 0.21,               // Montenegro standard VAT

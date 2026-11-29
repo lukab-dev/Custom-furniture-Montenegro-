@@ -1,9 +1,23 @@
-# Mjera — shelving made to measure
+# Mjera — furniture made to measure
 
-*Mjera* means "measure" (*po mjeri* = made to measure). It's an online shelf designer for Montenegro:
+*Mjera* means "measure" (*po mjeri* = made to measure). It's an online furniture designer for Montenegro, aimed at the budget end of made-to-measure: board materials and standard fittings, no solid wood (see [the Pickawood research](docs/research/pickawood.md)).
 
-1. **Design** — choose a style (Raster, Brick, Cascade, Mosaic) and set width, height, depth, rows and density. Tap a compartment to add a door. Choose material, colour, back panels and base.
-2. **Cut files (flat price)** — download a ZIP with the cut list, drilling map, nested sheet layouts, hardware list and an assembly drawing with part IDs.
+## The range
+
+| Product | Size (W × H, cm) | Depths (cm) | Notes |
+|---|---|---|---|
+| **Lowboard / TV unit** | 80–240 × 35–65 | 32 · 40 · 48 | Legs, plinth or none |
+| **Sideboard** | 80–240 × 65–110 | 40 · 48 | Doors and drawers |
+| **Shelf / bookcase** | 40–240 × 30–240 | 24 · 32 · 40 | Four patterns: Raster, Brick, Cascade, Mosaic |
+| **Wall board** | 60–240 × 22–90 | 20 · 24 · 32 | Wall-hung on cabinet hangers; always has a back |
+| **Wardrobe** | 50–240 × 180–240 | 45 · 60 | Low rows, one hanging row with rails, top row |
+
+Materials, cheapest first: **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
+
+## How it works
+
+1. **Design** — pick a product and set width, height, depth, rows and density. Tap a compartment to cycle its front: open → door → drawer. Choose material, colour and base.
+2. **Cut files (flat price)** — download a ZIP with the cut list, drilling map, nested sheet layouts, hardware list, assembly manual and part labels.
 3. **Made for you** — order through us: we buy the boards, CNC cut and drill them, check every part, then deliver and (optionally) assemble. The price updates live.
 
 It's a static site with no build step. Open `index.html` through any static server:
@@ -28,8 +42,8 @@ Browsers set to a regional language (sr, hr, bs, cnr, sh) open in NAŠ automatic
 | File | What it does |
 |---|---|
 | `js/i18n.js` | Translations (English → Naš jezik) and the language switch. |
-| `js/config.js` | **Business settings**: materials, sheet sizes, colours, every price, delivery zones, contact details. Start here. |
-| `js/layout.js` | Turns the design into rows and compartments (the style algorithms live here). |
+| `js/config.js` | **Business settings**: the product range (limits and defaults per product), materials, sheet sizes, colours, every price, delivery zones, contact details. Start here. |
+| `js/layout.js` | Turns the design into rows, compartments and fronts (pattern algorithms and wardrobe row heights live here). |
 | `js/cutlist.js` | Panels, edge banding, drilling coordinates and hardware. |
 | `js/nesting.js` | Packs panels onto stock sheets (guillotine shelf packing, kerf + trim aware, respects grain). |
 | `js/pricing.js` | Price estimate: sheets, finish, cutting, drilling, hardware, QC, margin and VAT. |
@@ -44,9 +58,11 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - **Horizontals:** bottom, shelves and top run the full width in one piece. The longest part is the width, so units can be up to ceiling height.
 - **Verticals per row:** two end panels plus the dividers, standing between two shelves. End panels use 2 × Ø8 dowels and a Minifix 15 cam lock per joint (cam on the inside face, bolt in the shelf). Dividers use dowels only and are held captive between the locked shelves.
 - **Back:** an overlay back screwed to every shelf and panel through pre-drilled holes. It's split on a shelf line when taller than a sheet. Without backs, every row gets an end brace on each side to stop racking.
-- **Doors:** inset, with 35 mm clip-on cup hinges (plate on the left wall of the bay) and push-to-open latches.
-- **Base and wall fixing:** plinth (glued frame with angle brackets), steel legs, or none. Wall L-brackets go on top of the top shelf (2, or 3 over 160 cm).
-- **Packages:** #1 shelves, #2 ends & dividers, #3 back, #4 doors, #5 base, #6 hardware.
+- **Doors:** inset, with 35 mm clip-on cup hinges and push-to-open latches. One door is hinged on the left wall of its bay. Bays wider than 60 cm get a pair; the right leaf's hinges sit 16 mm higher so plates on both faces of a divider never meet.
+- **Drawers:** an inset front screwed to a glued box (two sides, box front and back, thin bottom screwed on from below) on side-mounted full-extension runners. Box width is the bay minus 26 mm. Drawers are offered where a runner fits (32 cm depth and up) and the bay is at most 40 cm high.
+- **Wardrobes:** low 22 cm rows at the bottom, one tall hanging row (up to 150 cm, less in plywood so its back piece fits the sheet) with a rail in every bay, and a top row that takes the rest.
+- **Base and wall fixing:** plinth (glued frame with angle brackets), steel legs, or none. Standing units taller than 60 cm get wall L-brackets on top of the top shelf (2, or 3 over 160 cm). Wall boards hang on concealed cabinet hangers and a wall rail.
+- **Packages:** #1 shelves, #2 ends & dividers, #3 back, #4 doors & drawers, #5 base, #6 hardware.
 - **Labels:** each part gets a sticker with its ID, package, ▼ FRONT edge and ◀ LEFT/BOTTOM end (`labels.html`).
 - **Manual:** each design generates its own step-by-step manual (`assembly-manual.html`). It covers the bottom, then for every row the ends and dividers, the next shelf and the cams, followed by the back, the base, standing it up and wall fixing, then the doors. Drawings show the shelf as you see it while building: face-down, bottom towards the wall.
 
@@ -59,8 +75,15 @@ This follows the same principle as Tylko's system: full-width shelves, short ver
 - [ ] To make the export truly paid, move file generation server-side, or deliver the ZIP from the payment success page. Client-side code can always be bypassed.
 - [ ] Replace the mailto/WhatsApp order hand-off with a form backend (e.g. Formspree, a Cloudflare Worker, or a small API) that stores orders.
 - [ ] Have your workshop verify a cut list and drilling map on a test build, including the Minifix distance (34 mm) and the hinge plate set-back for your hinge brand.
+- [ ] **Drawers are new and untested in a real build.** Check the box width (bay − 26 mm) and runner lengths against the runners you buy. Runner screw holes are not pre-drilled; decide whether to add them once the runner brand is fixed. Blum TANDEM undermount runners would need different box dimensions.
+- [ ] **Wall boards:** confirm the hanger type, its load rating and whether an 8 mm back is enough for the widest unit.
+- [ ] **Wardrobes:** confirm that a hanging row built from separate end panels is stiff enough at 150 cm, and the rail support position.
 - [ ] Have a native speaker proofread `js/i18n.js`.
+
+## Research
+
+- [Pickawood](docs/research/pickawood.md): their hardware (standard Blum), materials, and which products come in budget, non-solid-wood materials.
 
 ## Ideas for later
 
-Drawers, per-row heights, units wider than one sheet (modules), wardrobes and sideboards as extra product types, a real 3D view (three.js), DXF export for CNC, and an admin view of orders.
+Highboards, chests of drawers, nightstands and shoe cabinets as presets, several drawers in one tall bay, free per-row heights, units wider than one sheet (modules), a visible plywood edge on Dekor, a real 3D view (three.js), DXF export for CNC, and an admin view of orders.
