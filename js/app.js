@@ -286,12 +286,14 @@
       <h3>${t(m.short)}</h3>
       <p>${t(m.desc)}</p></article>`).join('');
     $('#styles').innerHTML = C.styles.map(s => {
-      const demo = MJERA.layout.build({ ...SHARED, ...defaultsFor('shelf'), style: s.id, width: 140, height: 90, rows: 3, density: 55, base: 'none', doors: [], material: 'ply', color: 'natural' });
+      const demo = MJERA.layout.build({ ...SHARED, ...defaultsFor('shelf'), style: s.id, width: 140, height: 90, rows: 3, density: 55, base: 'none', doors: [], material: 'mel', color: 'oak-silk' });
       return `<button type="button" class="style-card" data-style="${s.id}">
         <span class="style-thumb">${MJERA.preview.unit(demo, null, { mini: true })}</span>
         <span class="style-name">${t(s.name)}</span><span class="style-desc">${t(s.desc)}</span></button>`;
     }).join('');
     $('#material').innerHTML = C.materials.map(m => `<button type="button" data-v="${m.id}">${t(m.short)}</button>`).join('');
+    $('#material').hidden = C.materials.length < 2;      // nothing to switch between
+    $('#ctrl-tabs [data-p=material]').hidden = C.materials.length < 2;
     $('#delivery').innerHTML = C.pricing.delivery.map(z => `<option value="${z.id}">${t(z.name)} — ${z.price ? '€' + z.price : t('free')}</option>`).join('');
     $('#hero-export-price').textContent = money(C.pricing.exportPackage);
     $('#plan-export-price').textContent = money(C.pricing.exportPackage);

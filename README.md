@@ -12,9 +12,7 @@
 | **Wall board** | 60–240 × 22–90 | 20 · 24 · 32 | Wall-hung on cabinet hangers; always has a back |
 | **Wardrobe** | 50–240 × 180–240 | 45 · 60 | Low rows, one hanging row with rails, top row |
 
-Dekor colours are 14 Kronospan decors chosen from the supplier import (9 plain colours, 4 oaks, 1 walnut), each with its decor code in `js/config.js`; the code is shown under the swatches and printed in the order summary, cut list and manual.
-
-Materials, in price order (not shown as such on the site): **Dekor** (melamine board), **Multiplex** (birch plywood), **lacquered MDF**.
+**One material: Dekor** (18 mm melamine-faced board with matching edging). It arrives finished. Nothing is painted, lacquered or oiled, so raw boards that need a finish (birch plywood, MDF) are not offered and there is no finishing cost in the price. The colours are 14 Kronospan decors chosen from the supplier import (9 plain colours, 4 oaks, 1 walnut), each with its decor code in `js/config.js`; the code is shown under the swatches and printed in the order summary, cut list and manual. Old share links that used plywood or MDF open in Dekor.
 
 ## How it works
 

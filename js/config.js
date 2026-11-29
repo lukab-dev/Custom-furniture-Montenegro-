@@ -30,7 +30,7 @@ MJERA.config = {
       limits: { width: { min: 80, max: 240 }, height: { min: 65, max: 110 }, depths: [40, 48], rowHeight: { min: 200, max: 450 }, bay: [900, 350], maxSpan: 900 },
       bases: ['plinth', 'legs', 'none'],
       defaults: { style: 'raster', width: 160, height: 80, depth: 40, rows: 2, density: 55, base: 'plinth', back: true, doors: ['0-0', '0-1', '0-2'], drawers: ['1-0', '1-1', '1-2'] },
-      show: { material: 'mdf', color: 'olive' }
+      show: { material: 'mel', color: 'sage' }
     },
     {
       id: 'shelf', name: 'Shelf', title: 'Shelves & bookcases',
@@ -38,7 +38,7 @@ MJERA.config = {
       limits: { width: { min: 40, max: 240 }, height: { min: 30, max: 240 }, depths: [24, 32, 40], rowHeight: { min: 180, max: 450 }, bay: [750, 280], maxSpan: 800 },
       bases: ['plinth', 'legs', 'none'],
       defaults: { style: 'raster', width: 160, height: 120, depth: 32, rows: 3, density: 45, base: 'plinth', back: true, doors: ['0-0', '0-3'], drawers: [] },
-      show: { material: 'ply', color: 'natural' }
+      show: { material: 'mel', color: 'oak-silk' }
     },
     {
       id: 'wallboard', name: 'Wall board', title: 'Wall boards',
@@ -47,7 +47,7 @@ MJERA.config = {
       limits: { width: { min: 60, max: 240 }, height: { min: 22, max: 90 }, depths: [20, 24, 32], rowHeight: { min: 180, max: 420 }, bay: [900, 300], maxSpan: 800 },
       bases: ['none'],
       defaults: { style: 'raster', width: 160, height: 40, depth: 24, rows: 1, density: 50, base: 'none', back: true, doors: ['0-1'], drawers: [] },
-      show: { material: 'mdf', color: 'adria' }
+      show: { material: 'mel', color: 'dusk' }
     },
     {
       id: 'wardrobe', name: 'Wardrobe', title: 'Wardrobes',
@@ -85,13 +85,15 @@ MJERA.config = {
     { id: 'mosaic',  name: 'Mosaic',  desc: 'Irregular rhythm. Shuffle until it feels right.' }
   ],
 
-  // Board materials only. Dekor is the entry material; the site does not advertise it as the cheap option.
+  // One material: melamine-faced board, which arrives finished. We do not paint, lacquer or oil anything, so
+  // raw boards that need a finish (birch plywood, MDF) are not offered. To add a pre-finished material later,
+  // add an entry here; the material switch appears on its own once there are two.
   materials: [
     {
       id: 'mel', name: 'Dekor (melamine board)', short: 'Dekor',
       desc: '18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.',
       sheet: [2800, 2070], pricePerSheet: 52, grain: false,
-      edgeBanding: true, edgePerM: 1.4, finishPerM2: 0,
+      edgeBanding: true, edgePerM: 1.4,
       back: { name: 'HDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 28 },
       // Kronospan decors picked from the supplier import (data/suppliers/dekoriva.json): the current, calm part of
       // the range. hex is the average of the maker's swatch photo. code = decor + texture, as the workshop orders it.
@@ -125,33 +127,6 @@ MJERA.config = {
         { id: 'walnut', name: 'Tobacco Franklin Walnut', hex: '#604530', code: 'K547 RW', grain: true,
           image: 'assets/decors/K547.jpg',
           wood: { seed: 55, dark: '#48301f', light: '#7c5a3d', band: [4, 0.35], fine: [210, 0.4], arch: 0.08, stripe: [72, 0.8], pore: 0.4 } }
-      ]
-    },
-    {
-      id: 'ply', name: 'Multiplex (birch plywood)', short: 'Multiplex',
-      desc: '18 mm birch plywood, layered edge left visible, matte lacquer.',
-      sheet: [2500, 1250], pricePerSheet: 118, grain: true,
-      edgeBanding: false, finishPerM2: 9,
-      back: { name: 'Birch plywood 9 mm', t: 9, sheet: [2500, 1250], pricePerSheet: 62 },
-      colors: [
-        { id: 'natural', name: 'Natural birch', hex: '#e6cfa6', edge: '#d6b886' },
-        { id: 'white',   name: 'White laminate', hex: '#f1efe9', edge: '#d9c09a' },
-        { id: 'graphite',name: 'Graphite laminate', hex: '#3b3d40', edge: '#cdb08a' }
-      ]
-    },
-    {
-      id: 'mdf', name: 'Lacquered MDF', short: 'MDF',
-      desc: '18 mm MDF, spray-lacquered all round. Seamless colour.',
-      sheet: [2800, 2070], pricePerSheet: 64, grain: false,
-      edgeBanding: false, finishPerM2: 26,
-      back: { name: 'MDF 8 mm', t: 8, sheet: [2800, 2070], pricePerSheet: 32 },
-      colors: [
-        { id: 'chalk',  name: 'Chalk white', hex: '#f3f1ec' },
-        { id: 'sand',   name: 'Sand',        hex: '#d9c7a8' },
-        { id: 'olive',  name: 'Olive',       hex: '#7b7d5a' },
-        { id: 'adria',  name: 'Adriatic blue', hex: '#2f5d7c' },
-        { id: 'terra',  name: 'Terracotta',  hex: '#b7634a' },
-        { id: 'ink',    name: 'Ink',         hex: '#24262a' }
       ]
     }
   ],

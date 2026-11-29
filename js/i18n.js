@@ -572,7 +572,11 @@ window.MJERA = window.MJERA || {};
     "18 mm melamine-faced board, 1 mm ABS edging on visible edges. Hard-wearing and easy to clean.": "Oplemenjena iverica 18 mm, ABS kant traka 1 mm na vidljivim ivicama. Otporna i laka za održavanje.",
     "3D view": "3D prikaz",
     "Open doors and drawers": "Otvori vrata i fioke",
-    "Drag to look around. Tap a compartment to change its front.": "Povucite da razgledate. Dodirnite odjeljak da promijenite front."
+    "Drag to look around. Tap a compartment to change its front.": "Povucite da razgledate. Dodirnite odjeljak da promijenite front.",
+    "One board. Fourteen finishes.": "Jedna ploča. Četrnaest dekora.",
+    "Everything is built from 18 mm melamine-faced board with matching edging. It arrives finished, so the colour you pick is the colour you get.": "Sve se izrađuje od oplemenjene iverice 18 mm s kant trakom u istom dekoru. Ploča stiže gotova, pa je boja koju izaberete boja koju dobijate.",
+    "Boards, edging & hardware included": "Ploče, kantiranje i okovi uključeni",
+    "18 mm melamine-faced board with matching edge banding, in nine plain colours and five wood decors. It stays flat, is easy to keep clean and can be machined to the millimetre, which is what made-to-measure needs. Doors have soft-close hinges and drawers run on full-extension runners.": "Od oplemenjene iverice 18 mm s kant trakom u istom dekoru, u devet jednobojnih i pet drvnih dekora. Ostaje ravna, lako se održava i obrađuje se u milimetar, a upravo to je potrebno za namještaj po mjeri. Vrata imaju šarke s usporivačem, a fioke klizače s punim izvlačenjem."
   };
 
   const LANGS = ['en', 'nas'];
